@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 340" fill="none" class="w-full h-auto">
+  <!-- Ambient Backdrops -->
+  <circle cx="95" cy="180" r="28" fill="#E0F2FE" opacity="0.7"/>
+  <path d="M85 180 C85 174 90 170 96 170 C101 170 105 173 106 177 C109 175 113 177 114 180 C116 181 117 183 117 185 C117 188 115 190 112 190 L88 190 C84 190 82 187 82 184 C82 182 83 180 85 180 Z" fill="#93C5FD"/>
+
+  <!-- Potted Plant Left Behind -->
+  <ellipse cx="118" cy="245" rx="14" ry="5" fill="#CBD5E1"/>
+  <path d="M112 243 L124 243 L122 258 L114 258 Z" fill="#94A3B8"/>
+  <path d="M117 242 Q105 210 98 215 Q106 230 117 242 Z" fill="#34D399"/>
+  <path d="M118 242 Q112 195 125 198 Q125 218 118 242 Z" fill="#10B981"/>
+  <path d="M119 242 Q130 208 138 218 Q128 230 119 242 Z" fill="#059669"/>
+
+  <!-- Main Digital Dashboard Screen (Center/Right) -->
+  <rect x="140" y="85" width="230" height="155" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" filter="drop-shadow(0px 8px 16px rgba(148,163,184,0.12))"/>
+  <!-- Dashboard Top Bar -->
+  <rect x="140" y="85" width="230" height="24" rx="14" fill="#F8FAFC"/>
+  <rect x="140" y="99" width="230" height="10" fill="#F8FAFC"/>
+  <circle cx="154" cy="97" r="3.5" fill="#EF4444" opacity="0.8"/>
+  <circle cx="164" cy="97" r="3.5" fill="#F59E0B" opacity="0.8"/>
+  <circle cx="174" cy="97" r="3.5" fill="#10B981" opacity="0.8"/>
+  <rect x="195" y="93" width="70" height="8" rx="4" fill="#E2E8F0"/>
+
+  <!-- Dashboard User Profile Circle & Lines -->
+  <circle cx="255" cy="145" r="22" fill="#DBEAFE"/>
+  <circle cx="255" cy="140" r="8" fill="#3B82F6"/>
+  <path d="M243 158 C243 151 249 148 255 148 C261 148 267 151 267 158" fill="#3B82F6"/>
+  <rect x="220" y="174" width="70" height="6" rx="3" fill="#CBD5E1"/>
+  <rect x="235" y="184" width="40" height="5" rx="2.5" fill="#E2E8F0"/>
+  <rect x="160" y="200" width="100" height="4" rx="2" fill="#F1F5F9"/>
+  <rect x="160" y="208" width="80" height="4" rx="2" fill="#F1F5F9"/>
+
+  <!-- Floating Green Shield Check Badge Top-Right -->
+  <g transform="translate(325, 70)">
+    <path d="M18 0 L36 6.5 V18 C36 29 18 36 18 36 C18 36 0 29 0 18 V6.5 L18 0 Z" fill="#22C55E"/>
+    <path d="M11 18 L16 23 L25 13" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Blue Digital Cloud Folder Bottom-Right -->
+  <g transform="translate(305, 205)">
+    <rect x="0" y="10" width="60" height="46" rx="8" fill="#3B82F6"/>
+    <path d="M0 16 C0 11 4 8 9 8 L22 8 L27 14 L51 14 C56 14 60 18 60 23 L60 16 C60 11 56 8 51 8 L27 8 L22 2 L9 2 C4 2 0 6 0 11 Z" fill="#2563EB"/>
+    <rect x="5" y="14" width="50" height="38" rx="6" fill="#60A5FA"/>
+    <!-- Cloud Icon in Folder -->
+    <path d="M25 35 C23 35 21 34 21 32 C21 30.5 22.2 29.2 23.6 29 C24.2 27.2 25.8 26 27.8 26 C30.1 26 31.9 27.6 32.2 29.8 C33.3 30.1 34 31 34 32 C34 33.7 32.7 35 31 35 Z" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Books Stack Under Student Left -->
+  <rect x="92" y="278" width="46" height="8" rx="2" fill="#10B981"/>
+  <rect x="90" y="286" width="50" height="8" rx="2" fill="#3B82F6"/>
+  <rect x="94" y="294" width="44" height="8" rx="2" fill="#60A5FA"/>
+
+  <!-- Student Character (Cross-Legged Sitting on Floor/Pillow) -->
+  <!-- Shadow Base -->
+  <ellipse cx="205" cy="298" rx="70" ry="10" fill="#E2E8F0" opacity="0.6"/>
+
+  <!-- Crossed Legs (Dark Slate Pants) -->
+  <path d="M165 265 C150 265 140 282 155 292 C170 300 205 298 220 285" fill="#1E293B"/>
+  <path d="M245 265 C260 265 270 282 255 292 C240 300 205 298 190 285" fill="#1E293B"/>
+  <!-- White Sneakers -->
+  <ellipse cx="152" cy="290" rx="9" ry="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <ellipse cx="258" cy="290" rx="9" ry="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- Torso (White/Clean Shirt with modern fit) -->
+  <path d="M185 200 C185 185 225 185 225 200 L232 265 L178 265 Z" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Head & Hair -->
+  <ellipse cx="205" cy="155" rx="15" ry="17" fill="#FBBF24"/>
+  <path d="M190 152 C190 135 220 135 220 152 C220 142 214 136 205 136 C196 136 190 142 190 152 Z" fill="#1E293B"/>
+  <!-- Face details -->
+  <circle cx="210" cy="154" r="1.5" fill="#1E293B"/>
+  <path d="M208 162 Q211 165 214 162" stroke="#1E293B" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+
+  <!-- Arms holding Blue Laptop on Lap -->
+  <path d="M182 210 L195 240 L210 240" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M228 210 L215 240 L200 240" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Laptop on Student Lap -->
+  <!-- Base -->
+  <rect x="180" y="250" width="50" height="5" rx="2" fill="#1E40AF"/>
+  <!-- Laptop Display Lid (Dark Blue) -->
+  <path d="M185 250 L195 215 L235 215 L225 250 Z" fill="#2563EB"/>
+  <!-- Glowing Apple/Logo Circle on Laptop back -->
+  <circle cx="210" cy="232" r="3.5" fill="#93C5FD"/>
+</svg>
+

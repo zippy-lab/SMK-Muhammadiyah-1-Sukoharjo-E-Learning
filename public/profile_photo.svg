@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <circle cx="64" cy="64" r="64" fill="#E2E8F0"/>
+  <!-- Hair Base Background -->
+  <path d="M34 56 C34 32 94 32 94 56 C94 40 86 30 64 30 C42 30 34 40 34 56 Z" fill="#1E293B"/>
+  <!-- Head / Face -->
+  <ellipse cx="64" cy="56" rx="24" ry="28" fill="#FBBF24"/>
+  <!-- Hair Fringe -->
+  <path d="M40 44 C48 36 80 36 88 44 C84 38 72 34 64 34 C54 34 44 38 40 44 Z" fill="#0F172A"/>
+  <!-- Eyes -->
+  <circle cx="55" cy="54" r="2.5" fill="#0F172A"/>
+  <circle cx="73" cy="54" r="2.5" fill="#0F172A"/>
+  <!-- Smile -->
+  <path d="M58 66 Q64 72 70 66" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- Neck -->
+  <rect x="57" y="80" width="14" height="14" fill="#F59E0B"/>
+  <!-- Uniform Shirt (Batik / White) -->
+  <path d="M30 128 C30 96 98 96 98 128 Z" fill="#2563EB"/>
+  <!-- Collar -->
+  <path d="M57 90 L64 104 L71 90 Z" fill="#FFFFFF"/>
+</svg>
+

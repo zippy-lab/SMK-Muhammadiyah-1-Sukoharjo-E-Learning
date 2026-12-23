@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280" fill="none" class="w-full h-auto">
+  <!-- Subtle Soft Shadow Base -->
+  <ellipse cx="180" cy="255" rx="130" ry="14" fill="#E2E8F0" opacity="0.65"/>
+
+  <!-- Minimal Desk -->
+  <rect x="50" y="215" width="260" height="8" rx="4" fill="#94A3B8"/>
+  <rect x="75" y="223" width="10" height="32" rx="2.5" fill="#CBD5E1"/>
+  <rect x="275" y="223" width="10" height="32" rx="2.5" fill="#CBD5E1"/>
+
+  <!-- Stacked Books on Desk Left -->
+  <rect x="65" y="194" width="46" height="7" rx="2" fill="#2563EB"/>
+  <rect x="62" y="201" width="52" height="7" rx="2" fill="#3B82F6"/>
+  <rect x="60" y="208" width="56" height="7" rx="2" fill="#93C5FD"/>
+
+  <!-- Stationery Mug Right -->
+  <rect x="260" y="196" width="16" height="19" rx="3" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="265" y1="188" x2="265" y2="198" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="270" y1="185" x2="270" y2="198" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Student Legs & Chair -->
+  <rect x="156" y="205" width="14" height="42" rx="3" fill="#1E293B"/>
+  <rect x="186" y="205" width="14" height="42" rx="3" fill="#1E293B"/>
+
+  <!-- Student Body & Royal Blue Hoodie -->
+  <path d="M148 140 C148 122 210 122 210 140 L204 210 L154 210 Z" fill="#2563EB"/>
+  <path d="M174 142 L174 162" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <path d="M184 142 L184 162" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Student Head, Modern Haircut & Face -->
+  <ellipse cx="179" cy="98" rx="20" ry="22" fill="#FBBF24"/>
+  <path d="M158 92 C158 70 200 70 200 92 C200 82 192 74 179 74 C166 74 158 82 158 92 Z" fill="#1E293B"/>
+  <circle cx="186" cy="96" r="2" fill="#1E293B"/>
+  <path d="M182 106 Q187 110 192 106" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+
+  <!-- Arms operating Laptop -->
+  <path d="M154 152 L185 182 L212 182" stroke="#2563EB" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="214" cy="182" r="5" fill="#FBBF24"/>
+
+  <!-- Laptop on Table -->
+  <rect x="185" y="206" width="75" height="7" rx="2.5" fill="#64748B"/>
+  <path d="M196 206 L216 148 L260 148 L250 206 Z" fill="#1E293B"/>
+  <path d="M200 202 L219 153 L255 153 L247 202 Z" fill="#38BDF8"/>
+  <!-- Screen Mockup Lines -->
+  <line x1="223" y1="164" x2="250" y2="164" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <line x1="219" y1="174" x2="242" y2="174" stroke="#E0F2FE" stroke-width="2" stroke-linecap="round"/>
+  <line x1="215" y1="184" x2="238" y2="184" stroke="#BAE6FD" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Floating Digital Badges -->
+  <!-- Check Shield -->
+  <g transform="translate(242, 102)">
+    <path d="M14 0 L28 5.5 V15 C28 22 14 27.5 14 27.5 C14 27.5 0 22 0 15 V5.5 L14 0 Z" fill="#2563EB"/>
+    <path d="M8.5 14 L12.5 18 L19.5 9.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Left Floating Badge: Assignment 100% -->
+  <g transform="translate(68, 85)">
+    <rect width="92" height="34" rx="10" fill="#FFFFFF" filter="drop-shadow(0px 2px 4px rgba(0,0,0,0.08))"/>
+    <circle cx="17" cy="17" r="9" fill="#DCFCE7"/>
+    <path d="M13 17 L16 20 L21 14" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="32" y="15" fill="#1E293B" font-family="sans-serif" font-size="9" font-weight="bold">Tugas Siswa</text>
+    <text x="32" y="25" fill="#16A34A" font-family="sans-serif" font-size="8" font-weight="600">100% Tuntas</text>
+  </g>
+
+  <!-- Right Floating Badge: Presensi -->
+  <g transform="translate(240, 20)">
+    <rect width="90" height="32" rx="10" fill="#FFFFFF" filter="drop-shadow(0px 2px 4px rgba(0,0,0,0.08))"/>
+    <circle cx="16" cy="16" r="8" fill="#DBEAFE"/>
+    <circle cx="16" cy="16" r="3" fill="#2563EB"/>
+    <text x="30" y="14" fill="#1E293B" font-family="sans-serif" font-size="8.5" font-weight="bold">Presensi</text>
+    <text x="30" y="24" fill="#2563EB" font-family="sans-serif" font-size="7.5" font-weight="600">Hadir Online</text>
+  </g>
+</svg>
+

@@ -1,0 +1,64 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1003 >>
+stream
+BT
+/F1 11 Tf
+45 790 Td
+16 TL
+(JUDUL PEMBELAJARAN: Pengenalan JavaScript Dasar - Kelas X) Tj T*
+(DESKRIPSI: Memahami variabel, tipe data, dan fungsi dasar JavaScript.) Tj T*
+(TARGET KELAS: X RPL 1, X RPL 2) Tj T*
+(STATUS: Terbit) Tj T*
+(GURU: Bpk. Hendra Gunawan) Tj T*
+() Tj T*
+(MODUL 1: Dasar Sintaks JavaScript) Tj T*
+(MATERI: Variabel let dan const) Tj T*
+(ISI: Gunakan let untuk nilai yang dapat berubah, dan const untuk nilai tetap.) Tj T*
+() Tj T*
+(MATERI: Tipe Data Primitif) Tj T*
+(ISI: JavaScript memiliki tipe data primitif seperti string, number, boolean, null, dan undefined.) Tj T*
+() Tj T*
+(KUIS: Kuis 1 - Variabel JavaScript) Tj T*
+(KKM: 75) Tj T*
+(SOAL 1: Kata kunci untuk membuat variabel konstanta di JS adalah...) Tj T*
+(A. var) Tj T*
+(B. let) Tj T*
+(C. const) Tj T*
+(D. static) Tj T*
+(JAWABAN: C) Tj T*
+() Tj T*
+(SOAL 2: Tipe data yang hanya bernilai benar atau salah adalah...) Tj T*
+(A. number) Tj T*
+(B. boolean) Tj T*
+(C. string) Tj T*
+(D. undefined) Tj T*
+(JAWABAN: B) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001295 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1365
+%%EOF

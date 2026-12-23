@@ -1,0 +1,6 @@
+judul_pembelajaran,target_kelas,status,nomor_modul,judul_modul,tipe,judul_item,isi_materi,pertanyaan,opsi_a,opsi_b,opsi_c,opsi_d,jawaban
+Pengenalan JavaScript Dasar - Kelas X,"X RPL 1, X RPL 2",Terbit,1,Dasar Sintaks JavaScript,MATERI,Variabel let dan const,"Gunakan let untuk nilai yang dapat berubah, dan const untuk nilai tetap. Deklarasi variabel modern ES6 memberikan cakupan block scope yang aman.",,,,,,
+Pengenalan JavaScript Dasar - Kelas X,"X RPL 1, X RPL 2",Terbit,1,Dasar Sintaks JavaScript,MATERI,Tipe Data Primitif,"JavaScript memiliki tipe data primitif seperti string, number, boolean, null, undefined, dan symbol.",,,,,,
+Pengenalan JavaScript Dasar - Kelas X,"X RPL 1, X RPL 2",Terbit,1,Dasar Sintaks JavaScript,KUIS,Kuis 1 - Variabel JavaScript,"Evaluasi pemahaman variabel let dan const",,,,,,
+Pengenalan JavaScript Dasar - Kelas X,"X RPL 1, X RPL 2",Terbit,,,,,Kata kunci untuk membuat variabel konstanta di JS adalah...,A. var,B. let,C. const,D. static,C
+Pengenalan JavaScript Dasar - Kelas X,"X RPL 1, X RPL 2",Terbit,,,,,Tipe data manakah yang bernilai true atau false?,A. number,B. boolean,C. string,D. undefined,B
