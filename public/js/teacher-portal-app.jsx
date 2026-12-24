@@ -7,7 +7,24 @@ function TeacherHeaderAvatar() {
         const key = window.__AUTH_TEACHER__?.avatarStorageKey || 'smk_mutuharjo_avatar_v2';
         saved = JSON.parse(localStorage.getItem(key) || 'null') || {};
     } catch (e) { }
-    const base = saved.base || 'guru-cowo';
+    const isFemale = Boolean(window.__AUTH_TEACHER__?.isFemale || window.__AUTH_TEACHER__?.gender === 'P' || saved.base === 'guru-cewe');
+    if (isFemale) {
+        const femaleExprMap = {
+            'senyum': '/assets/avatars/guru-cewe/asset wajah guru cewe/ekspresi-ibu-muda-senyum.png',
+            'tertawa': '/assets/avatars/guru-cewe/asset wajah guru cewe/ekspresi-ibu-muda-tertawa.png',
+        };
+        const exprSrc = femaleExprMap[saved.expr] || femaleExprMap.senyum;
+        return (
+            <div className="w-9 h-9 rounded-full bg-[#cbe5fd] overflow-hidden shadow-xs border-2 border-white ring-1 ring-slate-200 relative shrink-0">
+                <div className="relative w-full h-full pointer-events-none select-none" style={{ transform: 'scale(2.45)', transformOrigin: '50% 3%' }}>
+                    <img src="/assets/avatars/guru-cewe/Avatar guru Indonesia tanpa hijab.png" alt="Avatar Guru" className="absolute inset-0 z-10 w-full h-full object-contain" />
+                    <img src={exprSrc} alt="" className="absolute z-20 object-contain" style={{ width: '17%', left: '41.5%', top: '7.1%', maxWidth: 'none', height: 'auto' }} />
+                    <img src="/assets/avatars/guru-cewe/asset jilbab guru/Hijab Khaki Chibi dengan Lipatan Lembut.png" alt="" className="absolute z-30 object-fill" style={{ width: '41.5%', left: '29.2%', top: '-1.5%', maxWidth: 'none', height: '53.5%' }} />
+                </div>
+            </div>
+        );
+    }
+    const base = 'guru-cowo';
     const hairMap = {
         'belah-samping': '/assets/avatars/guru-cowo/rambut/Rambut belah samping klasik hitam-1.png',
         'crew-cut': '/assets/avatars/guru-cowo/rambut/Rambut crew cut hitam bertekstur-2.png',
@@ -2588,8 +2605,8 @@ KUNCI: <header> digunakan untuk bagian kepala halaman/artikel (logo, judul), sed
             )}
 
             {/* 1. LEFT SIDEBAR (FLOATING ROUNDED CARD SEPERTI ADMIN) */}
-            <aside className={`fixed inset-y-0 left-0 z-50 w-72 lg:w-64 max-w-[85vw] bg-white border-r lg:border border-slate-200/80 lg:rounded-3xl lg:shadow-xs flex flex-col justify-between shrink-0 p-5 overflow-y-auto transition-transform duration-200 ease-out lg:sticky lg:top-5 lg:h-[calc(100vh-2.5rem)] lg:inset-y-auto lg:left-auto lg:translate-x-0 ${mobileSidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}`}>
-                <div className="flex flex-col gap-6">
+            <aside className={`fixed inset-y-0 left-0 z-50 w-72 lg:w-64 max-w-[85vw] bg-white border-r lg:border border-slate-200/80 lg:rounded-3xl lg:shadow-xs flex flex-col justify-between shrink-0 p-4 sm:p-5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden transition-transform duration-200 ease-out lg:sticky lg:top-5 lg:self-start lg:h-[calc(100vh-2.5rem)] lg:inset-y-auto lg:left-auto lg:translate-x-0 ${mobileSidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}`}>
+                <div className="flex flex-col gap-4">
 
                     {/* Logo Header */}
                     <div className="flex items-center justify-between gap-2 px-1">
@@ -2614,7 +2631,7 @@ KUNCI: <header> digunakan untuk bagian kepala halaman/artikel (logo, judul), sed
 
                     {/* DYNAMIC SIDEBAR MENU */}
                     {currentView === 'class_detail' ? (
-                        <div className="flex flex-col gap-4">
+                        <div className="flex flex-col gap-3">
                             <button
                                 type="button"
                                 onClick={handleBackToDashboard}
@@ -3596,7 +3613,7 @@ KUNCI: <header> digunakan untuk bagian kepala halaman/artikel (logo, judul), sed
 
                                 {/* SUB-VIEW 1: RINGKASAN */}
                                 {pembelajaranSubTab === 'ringkasan' && (
-                                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:items-start">
                                         <div className="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
                                             <div>
                                                 <label className="block text-xs font-bold text-slate-700 mb-1">Judul pembelajaran</label>
@@ -3621,7 +3638,7 @@ KUNCI: <header> digunakan untuk bagian kepala halaman/artikel (logo, judul), sed
                                         </div>
 
                                         {/* Sidebar Penerbitan */}
-                                        <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+                                        <div data-lenis-prevent="true" className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4 max-h-[calc(100vh-14rem)] overflow-y-auto overscroll-contain teacher-modal-scroll">
                                             <h3 className="font-bold text-sm text-slate-900">Penerbitan</h3>
                                             <p className="text-xs text-slate-500">Pilih kelas yang menerima pembelajaran ini. Tidak perlu dibuat ulang.</p>
 
@@ -7246,19 +7263,21 @@ KUNCI: <header> digunakan untuk bagian kepala halaman/artikel (logo, judul), sed
                                     ) : (
                                         <div className="space-y-4">
                                             {/* Toolbar Tambah & Import Soal */}
-                                            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                                                <div className="flex items-center gap-2 flex-wrap">
-                                                    <button type="button" onClick={handleAddKuisQuestion} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer transition">
-                                                        <span>+ Tambah Soal</span>
-                                                    </button>
-                                                    <input ref={kuisCsvInputRef} type="file" accept=".csv,.txt" className="hidden" onChange={handleImportKuisCsv} />
-                                                    <button type="button" onClick={() => kuisCsvInputRef.current?.click()} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold cursor-pointer transition">
-                                                        <span>Import Soal (CSV/Excel)</span>
-                                                    </button>
+                                            <div className="sticky -top-5 z-20 bg-white pt-5 pb-2 -mt-5">
+                                                <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 shadow-xs">
+                                                    <div className="flex items-center gap-2 flex-wrap">
+                                                        <button type="button" onClick={handleAddKuisQuestion} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer transition">
+                                                            <span>+ Tambah Soal</span>
+                                                        </button>
+                                                        <input ref={kuisCsvInputRef} type="file" accept=".csv,.txt" className="hidden" onChange={handleImportKuisCsv} />
+                                                        <button type="button" onClick={() => kuisCsvInputRef.current?.click()} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold cursor-pointer transition">
+                                                            <span>Import Soal (CSV/Excel)</span>
+                                                        </button>
+                                                    </div>
+                                                    <span className="text-[11px] font-bold text-slate-500">
+                                                        Total: <strong className="text-slate-900">{(kuisForm.questions || []).length} Soal</strong> · Total Poin: <strong className="text-blue-600">{(kuisForm.questions || []).reduce((acc, q) => acc + Number(q.points || 10), 0)}</strong>
+                                                    </span>
                                                 </div>
-                                                <span className="text-[11px] font-bold text-slate-500">
-                                                    Total: <strong className="text-slate-900">{(kuisForm.questions || []).length} Soal</strong> · Total Poin: <strong className="text-blue-600">{(kuisForm.questions || []).reduce((acc, q) => acc + Number(q.points || 10), 0)}</strong>
-                                                </span>
                                             </div>
 
                                             {/* Daftar Kartu Soal */}
@@ -7528,7 +7547,7 @@ KUNCI: <header> digunakan untuk bagian kepala halaman/artikel (logo, judul), sed
                                             </div>
                                             <div className="flex flex-wrap items-center justify-end gap-2.5">
                                                 <button type="button" onClick={() => setKuisModalStep('settings')} className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 font-bold text-xs cursor-pointer transition">
-                                                    ← Kembali ke Pengaturan
+                                                    Kembali ke Pengaturan
                                                 </button>
                                                 <button type="button" onClick={(e) => handleSaveKuis(e, null)} disabled={isSavingKuisBuilder} className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs cursor-pointer transition disabled:opacity-50">
                                                     {isSavingKuisBuilder ? 'Menyimpan...' : 'Simpan Semua Soal'}

@@ -384,17 +384,20 @@
             };
             const schoolPhoneHref = 'tel:' + String(schoolSettings.phone || '0271-593187').replace(/[^0-9+]/g, '');
             const isFemaleAvatar = authUser.avatarGender === 'cewe';
+            const isFemaleTeacherAvatar = Boolean(authUser.isTeacher && isFemaleAvatar);
             const isMaleTeacherAvatar = Boolean(authUser.isTeacher && !isFemaleAvatar);
             const avatarStorageKey = authUser.avatarStorageKey || 'smk_mutuharjo_avatar_v2';
             const getSavedAvatar = () => {
-                const defaults = isFemaleAvatar
+                const defaults = isFemaleTeacherAvatar
+                    ? { base: 'guru-cewe', hair: 'hijab-khaki', expr: 'senyum', glasses: 'none' }
+                    : isFemaleAvatar
                     ? { base: 'cewe', hair: 'hijab-1', expr: 'senyum', glasses: 'none' }
                     : isMaleTeacherAvatar
                     ? { base: 'guru-cowo', hair: 'belah-samping', expr: 'senyum', glasses: 'none' }
                     : { base: 'cowo', hair: 'belah-samping', expr: 'senyum', glasses: 'none' };
                 try {
                     const saved = JSON.parse(localStorage.getItem(avatarStorageKey) || 'null');
-                    if (saved && typeof saved === 'object') return { ...defaults, ...saved, base: isFemaleAvatar ? 'cewe' : 'cowo' };
+                    if (saved && typeof saved === 'object') return { ...defaults, ...saved, base: isFemaleTeacherAvatar ? 'guru-cewe' : isFemaleAvatar ? 'cewe' : isMaleTeacherAvatar ? 'guru-cowo' : 'cowo' };
                 } catch (e) {}
                 return defaults;
             };
@@ -424,7 +427,10 @@
                 'keriting': '/assets/avatars/cowo/rambut/rambut-keriting.png',
                 'poni-pendek': '/assets/avatars/cowo/rambut/rambut-poni-pendek.png'
             };
-            const avatarExprMap = isFemaleAvatar ? {
+            const avatarExprMap = isFemaleTeacherAvatar ? {
+                'senyum': '/assets/avatars/guru-cewe/asset wajah guru cewe/ekspresi-ibu-muda-senyum.png',
+                'tertawa': '/assets/avatars/guru-cewe/asset wajah guru cewe/ekspresi-ibu-muda-tertawa.png'
+            } : isFemaleAvatar ? {
                 'senyum': '/assets/avatars/cewe/ekspresi/ekspresi-siswi-senyum.png',
                 'tertawa': '/assets/avatars/cewe/ekspresi/ekspresi-siswi-tertawa.png',
                 'kaget': '/assets/avatars/cewe/ekspresi/ekspresi-siswi-kaget.png',
@@ -465,18 +471,29 @@
                 'kaget': { width: '28%', left: '36.72%', top: '16.8%' },
                 'serius': { width: '28%', left: '35.45%', top: '16.2%' }
             };
-            const renderUserAvatarLayers = () => (
-                <div className="relative w-full h-full pointer-events-none select-none" style={(isFemaleAvatar || isMaleTeacherAvatar) ? { transform: 'scale(1.95)', transformOrigin: '50% 0%' } : { transform: 'scale(1.68)', transformOrigin: '50% 2%' }}>
-                    {!isFemaleAvatar && (
-                        <img src={isMaleTeacherAvatar ? '/assets/avatars/guru-cowo/base.png' : '/assets/avatars/cowo/base.png'} alt="Avatar" className={isMaleTeacherAvatar ? 'absolute z-10 object-contain' : 'relative z-10 w-full h-full object-contain'} style={isMaleTeacherAvatar ? { width: '68%', left: '16.35%', top: '3%', maxWidth: 'none', height: 'auto' } : undefined} />
-                    )}
-                    <img src={avatarExprMap[userAvatar.expr] || avatarExprMap.senyum} alt="" className={isFemaleAvatar ? 'absolute z-30 object-contain' : 'absolute z-20 object-contain'} style={isFemaleAvatar ? { width: '26.5%', left: '36.8%', top: '14.2%' } : isMaleTeacherAvatar ? (teacherExprStyleMap[userAvatar.expr] || teacherExprStyleMap.senyum) : { width: '28%', left: '35.5%', top: '14%' }} />
-                    <img src={avatarHairMap[userAvatar.hair] || (isFemaleAvatar ? avatarHairMap['hijab-1'] : avatarHairMap['belah-samping'])} alt="" className={isFemaleAvatar ? 'absolute z-20 object-contain' : 'absolute z-30 object-contain'} style={isFemaleAvatar ? { width: '68%', left: '16.35%', top: '1%', maxWidth: 'none', height: 'auto' } : isMaleTeacherAvatar ? (teacherHairStyleMap[userAvatar.hair] || teacherHairStyleMap['belah-samping']) : { width: '52%', left: userAvatar.hair === 'keriting' ? '25.5%' : '24%', top: '-12.5%' }} />
-                    {userAvatar.glasses && userAvatar.glasses !== 'none' && avatarGlassesMap[userAvatar.glasses] && (
-                        <img src={avatarGlassesMap[userAvatar.glasses]} alt="" className="absolute z-40 object-contain" style={isFemaleAvatar ? { width: '30.5%', left: '34.85%', top: '10.6%' } : isMaleTeacherAvatar ? { width: '31%', left: '34.5%', top: '12.2%' } : { width: '35%', left: '31.2%', top: '10.2%' }} />
-                    )}
-                </div>
-            );
+            const renderUserAvatarLayers = () => {
+                if (isFemaleTeacherAvatar) {
+                    return (
+                        <div className="relative w-full h-full pointer-events-none select-none" style={{ transform: 'scale(2.45)', transformOrigin: '50% 3%' }}>
+                            <img src="/assets/avatars/guru-cewe/Avatar guru Indonesia tanpa hijab.png" alt="Avatar" className="absolute inset-0 z-10 w-full h-full object-contain" />
+                            <img src={avatarExprMap[userAvatar.expr] || avatarExprMap.senyum} alt="" className="absolute z-20 object-contain" style={{ width: '17%', left: '41.5%', top: '7.1%', maxWidth: 'none', height: 'auto' }} />
+                            <img src="/assets/avatars/guru-cewe/asset jilbab guru/Hijab Khaki Chibi dengan Lipatan Lembut.png" alt="" className="absolute z-30 object-fill" style={{ width: '41.5%', left: '29.2%', top: '-1.5%', maxWidth: 'none', height: '53.5%' }} />
+                        </div>
+                    );
+                }
+                return (
+                    <div className="relative w-full h-full pointer-events-none select-none" style={(isFemaleAvatar || isMaleTeacherAvatar) ? { transform: 'scale(1.95)', transformOrigin: '50% 0%' } : { transform: 'scale(1.68)', transformOrigin: '50% 2%' }}>
+                        {!isFemaleAvatar && (
+                            <img src={isMaleTeacherAvatar ? '/assets/avatars/guru-cowo/base.png' : '/assets/avatars/cowo/base.png'} alt="Avatar" className={isMaleTeacherAvatar ? 'absolute z-10 object-contain' : 'relative z-10 w-full h-full object-contain'} style={isMaleTeacherAvatar ? { width: '68%', left: '16.35%', top: '3%', maxWidth: 'none', height: 'auto' } : undefined} />
+                        )}
+                        <img src={avatarExprMap[userAvatar.expr] || avatarExprMap.senyum} alt="" className={isFemaleAvatar ? 'absolute z-30 object-contain' : 'absolute z-20 object-contain'} style={isFemaleAvatar ? { width: '26.5%', left: '36.8%', top: '14.2%' } : isMaleTeacherAvatar ? (teacherExprStyleMap[userAvatar.expr] || teacherExprStyleMap.senyum) : { width: '28%', left: '35.5%', top: '14%' }} />
+                        <img src={avatarHairMap[userAvatar.hair] || (isFemaleAvatar ? avatarHairMap['hijab-1'] : avatarHairMap['belah-samping'])} alt="" className={isFemaleAvatar ? 'absolute z-20 object-contain' : 'absolute z-30 object-contain'} style={isFemaleAvatar ? { width: '68%', left: '16.35%', top: '1%', maxWidth: 'none', height: 'auto' } : isMaleTeacherAvatar ? (teacherHairStyleMap[userAvatar.hair] || teacherHairStyleMap['belah-samping']) : { width: '52%', left: userAvatar.hair === 'keriting' ? '25.5%' : '24%', top: '-12.5%' }} />
+                        {userAvatar.glasses && userAvatar.glasses !== 'none' && avatarGlassesMap[userAvatar.glasses] && (
+                            <img src={avatarGlassesMap[userAvatar.glasses]} alt="" className="absolute z-40 object-contain" style={isFemaleAvatar ? { width: '30.5%', left: '34.85%', top: '10.6%' } : isMaleTeacherAvatar ? { width: '31%', left: '34.5%', top: '12.2%' } : { width: '35%', left: '31.2%', top: '10.2%' }} />
+                        )}
+                    </div>
+                );
+            };
             const getInitialView = () => {
                 const p = window.location.pathname;
                 if (p.includes('mata-pelajaran')) return 'mapel';

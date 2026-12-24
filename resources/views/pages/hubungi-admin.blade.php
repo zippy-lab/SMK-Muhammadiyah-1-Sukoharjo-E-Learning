@@ -335,6 +335,7 @@ function HubungiAdminApp() {
   const routes = window.__APP_ROUTES__ || {};
   const authUser = window.__AUTH_USER__ || { isLoggedIn: false, name: 'Siswa', username: 'siswa', role: 'Siswa' };
   const isFemaleAvatar = authUser.avatarGender === 'cewe';
+  const isFemaleTeacherAvatar = Boolean(authUser.isTeacher && isFemaleAvatar);
   const isMaleTeacherAvatar = Boolean(authUser.isTeacher && !isFemaleAvatar);
   const avatarStorageKey = authUser.avatarStorageKey || 'smk_mutuharjo_avatar_v2';
 
@@ -362,7 +363,10 @@ function HubungiAdminApp() {
     'keriting': '/assets/avatars/cowo/rambut/rambut-keriting.png',
     'poni-pendek': '/assets/avatars/cowo/rambut/rambut-poni-pendek.png',
   };
-  const avatarExprMap = isFemaleAvatar ? {
+  const avatarExprMap = isFemaleTeacherAvatar ? {
+    'senyum': '/assets/avatars/guru-cewe/asset wajah guru cewe/ekspresi-ibu-muda-senyum.png',
+    'tertawa': '/assets/avatars/guru-cewe/asset wajah guru cewe/ekspresi-ibu-muda-tertawa.png',
+  } : isFemaleAvatar ? {
     'senyum': '/assets/avatars/cewe/ekspresi/ekspresi-siswi-senyum.png',
     'tertawa': '/assets/avatars/cewe/ekspresi/ekspresi-siswi-tertawa.png',
     'kaget': '/assets/avatars/cewe/ekspresi/ekspresi-siswi-kaget.png',
@@ -722,14 +726,22 @@ function HubungiAdminApp() {
                 className="flex items-center justify-center rounded-full p-0.5 hover:ring-2 hover:ring-blue-200 transition cursor-pointer"
               >
                 <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white shadow-sm bg-[#cbe5fd] ring-1 ring-slate-200 shrink-0 relative">
-                  <div className="relative w-full h-full pointer-events-none select-none" style={(isFemaleAvatar || isMaleTeacherAvatar) ? { transform: 'scale(1.95)', transformOrigin: '50% 0%' } : { transform: 'scale(1.68)', transformOrigin: '50% 2%' }}>
-                    {!isFemaleAvatar && <img src={avatarBaseSrc} alt="Avatar" className={isMaleTeacherAvatar ? 'absolute z-10 object-contain' : 'relative z-10 w-full h-full object-contain'} style={isMaleTeacherAvatar ? { width: '68%', left: '16.35%', top: '3%', maxWidth: 'none', height: 'auto' } : undefined} />}
-                    <img src={avatarExprSrc} alt="Ekspresi" className={isFemaleAvatar ? 'absolute z-30 object-contain' : 'absolute z-20 object-contain'} style={avatarExprStyle} />
-                    <img src={avatarHairSrc} alt="Rambut" className={isFemaleAvatar ? 'absolute z-20 object-contain' : 'absolute z-30 object-contain'} style={avatarHairStyle} />
-                    {avatarGlassesSrc && (
-                      <img src={avatarGlassesSrc} alt="Kacamata" className="absolute z-40 object-contain" style={avatarGlassesStyle} />
-                    )}
-                  </div>
+                  {isFemaleTeacherAvatar ? (
+                    <div className="relative w-full h-full pointer-events-none select-none" style={{ transform: 'scale(2.45)', transformOrigin: '50% 3%' }}>
+                      <img src="/assets/avatars/guru-cewe/Avatar guru Indonesia tanpa hijab.png" alt="Avatar" className="absolute inset-0 z-10 w-full h-full object-contain" />
+                      <img src={avatarExprSrc} alt="Ekspresi" className="absolute z-20 object-contain" style={{ width: '17%', left: '41.5%', top: '7.1%', maxWidth: 'none', height: 'auto' }} />
+                      <img src="/assets/avatars/guru-cewe/asset jilbab guru/Hijab Khaki Chibi dengan Lipatan Lembut.png" alt="Hijab" className="absolute z-30 object-fill" style={{ width: '41.5%', left: '29.2%', top: '-1.5%', maxWidth: 'none', height: '53.5%' }} />
+                    </div>
+                  ) : (
+                    <div className="relative w-full h-full pointer-events-none select-none" style={(isFemaleAvatar || isMaleTeacherAvatar) ? { transform: 'scale(1.95)', transformOrigin: '50% 0%' } : { transform: 'scale(1.68)', transformOrigin: '50% 2%' }}>
+                      {!isFemaleAvatar && <img src={avatarBaseSrc} alt="Avatar" className={isMaleTeacherAvatar ? 'absolute z-10 object-contain' : 'relative z-10 w-full h-full object-contain'} style={isMaleTeacherAvatar ? { width: '68%', left: '16.35%', top: '3%', maxWidth: 'none', height: 'auto' } : undefined} />}
+                      <img src={avatarExprSrc} alt="Ekspresi" className={isFemaleAvatar ? 'absolute z-30 object-contain' : 'absolute z-20 object-contain'} style={avatarExprStyle} />
+                      <img src={avatarHairSrc} alt="Rambut" className={isFemaleAvatar ? 'absolute z-20 object-contain' : 'absolute z-30 object-contain'} style={avatarHairStyle} />
+                      {avatarGlassesSrc && (
+                        <img src={avatarGlassesSrc} alt="Kacamata" className="absolute z-40 object-contain" style={avatarGlassesStyle} />
+                      )}
+                    </div>
+                  )}
                 </div>
               </button>
 

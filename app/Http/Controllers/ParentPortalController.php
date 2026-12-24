@@ -62,23 +62,24 @@ class ParentPortalController extends Controller
             ?? $linkedStudents->firstWhere('id', $sessionChildId)
             ?? $linkedStudents->first();
 
+        $hasLinkedStudent = $activeStudent !== null;
         $activeStudentId = $activeStudent->id ?? null;
-        $studentName = $activeStudent->name ?? 'Rizky Pratama';
-        $studentClass = $activeStudent->class_name ?? 'X RPL 1';
+        $studentName = $hasLinkedStudent ? ($activeStudent->name ?? '-') : 'Belum Ada Anak Tertaut';
+        $studentClass = $hasLinkedStudent ? ($activeStudent->class_name ?? 'Belum ada kelas') : '-';
         $studentClassId = $activeStudent->class_group_id ?? null;
-        $studentNisn = $activeStudent->nisn ?? '0081234567';
-        $studentBirth = !empty($activeStudent->birth_date)
+        $studentNisn = $hasLinkedStudent ? ($activeStudent->nisn ?? '-') : '-';
+        $studentBirth = ($hasLinkedStudent && !empty($activeStudent->birth_date))
             ? Carbon::parse($activeStudent->birth_date)->translatedFormat('d F Y')
-            : '14 Mei 2009';
-        $studentGenderRaw = strtoupper(trim((string) ($activeStudent->gender ?? 'L')));
-        $studentGender = ($studentGenderRaw === 'P' || str_contains(strtolower($studentGenderRaw), 'perempuan'))
-            ? 'Perempuan'
-            : 'Laki-laki';
-        $studentInitials = collect(explode(' ', trim($studentName)))
-            ->filter()
-            ->map(fn($w) => mb_strtoupper(mb_substr($w, 0, 1)))
-            ->take(2)
-            ->implode('') ?: 'SW';
+            : '-';
+        $studentGenderRaw = strtoupper(trim((string) ($activeStudent->gender ?? '')));
+        $studentGender = !$hasLinkedStudent
+            ? '-'
+            : (($studentGenderRaw === 'P' || str_contains(strtolower($studentGenderRaw), 'perempuan'))
+                ? 'Perempuan'
+                : 'Laki-laki');
+        $studentInitials = $hasLinkedStudent
+            ? (collect(explode(' ', trim($studentName)))->filter()->map(fn($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('') ?: 'SW')
+            : '-';
 
         // Wali Kelas aktif
         $homeroomTeacherName = 'Belum Ditentukan';
@@ -101,6 +102,7 @@ class ParentPortalController extends Controller
 
         return [
             'user' => $user,
+            'hasLinkedStudent' => $hasLinkedStudent,
             'parentName' => $parentName,
             'initials' => $initials,
             'todayDate' => $todayDate,

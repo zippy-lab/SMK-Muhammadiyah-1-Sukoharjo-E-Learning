@@ -419,15 +419,34 @@ function TeacherProfileApp() {
   const [selectedStudentNote, setSelectedStudentNote] = useState(null);
   const [noteContent, setNoteContent] = useState('');
 
-  // Teacher Avatar Customization State (synced via localStorage)
+  // Teacher Avatar Customization State (synced via localStorage & gender)
+  const isTeacherFemale = profile.gender === 'Perempuan';
   const avatarStorageKey = teacher.avatarStorageKey || 'smk_mutuharjo_avatar_v2';
-  const defaultTeacherAvatar = { base: 'guru-cowo', hair: 'belah-samping', expr: 'senyum', glasses: 'none' };
-  const teacherHairMap = {
+  const defaultTeacherAvatar = isTeacherFemale
+    ? { base: 'guru-cewe', hair: 'hijab-khaki', expr: 'senyum', glasses: 'none' }
+    : { base: 'guru-cowo', hair: 'belah-samping', expr: 'senyum', glasses: 'none' };
+
+  const femaleBaseUrl = '/assets/avatars/guru-cewe/Avatar guru Indonesia tanpa hijab.png';
+  const femaleExprStyle = { width: '17%', left: '41.5%', top: '7.1%', maxWidth: 'none', height: 'auto' };
+  const femaleHijabUrl = '/assets/avatars/guru-cewe/asset jilbab guru/Hijab Khaki Chibi dengan Lipatan Lembut.png';
+  const femaleHijabStyle = { width: '41.5%', left: '29.2%', top: '-1.5%', maxWidth: 'none', height: '53.5%' };
+
+  const teacherHairMap = isTeacherFemale ? {
+    'hijab-khaki': femaleHijabUrl,
+  } : {
     'belah-samping': '/assets/avatars/guru-cowo/rambut/Rambut belah samping klasik hitam-1.png',
     'crew-cut': '/assets/avatars/guru-cowo/rambut/Rambut crew cut hitam bertekstur-2.png',
     'quiff': '/assets/avatars/guru-cowo/rambut/Rambut quiff pendek cokelat gelap-3.png',
     'bergelombang': '/assets/avatars/guru-cowo/rambut/Rambut bergelombang sapuan samping beruban-4.png',
   };
+  const teacherHairOptions = isTeacherFemale ? [
+    { id: 'hijab-khaki', label: 'Hijab Khaki' },
+  ] : [
+    { id: 'belah-samping', label: 'Belah Samping' },
+    { id: 'crew-cut', label: 'Crew Cut' },
+    { id: 'quiff', label: 'Quiff Pendek' },
+    { id: 'bergelombang', label: 'Sapuan Samping' },
+  ];
   const teacherHairStyleMap = {
     'belah-samping': { width: '52%', left: '24.15%', top: '-5.4%' },
     'crew-cut': { width: '46.8%', left: '26.6%', top: '-1.8%' },
@@ -440,12 +459,24 @@ function TeacherProfileApp() {
     'kaget': { width: '28%', left: '36.72%', top: '16.8%' },
     'serius': { width: '28%', left: '35.45%', top: '16.2%' },
   };
-  const teacherExprMap = {
+  const teacherExprMap = isTeacherFemale ? {
+    'senyum': '/assets/avatars/guru-cewe/asset wajah guru cewe/ekspresi-ibu-muda-senyum.png',
+    'tertawa': '/assets/avatars/guru-cewe/asset wajah guru cewe/ekspresi-ibu-muda-tertawa.png',
+  } : {
     'senyum': '/assets/avatars/guru-cowo/ekspresi/ekspresi-guru-senyum.png',
     'tertawa': '/assets/avatars/guru-cowo/ekspresi/ekspresi-guru-tertawa.png',
     'kaget': '/assets/avatars/guru-cowo/ekspresi/ekspresi-guru-kaget.png',
     'serius': '/assets/avatars/guru-cowo/ekspresi/ekspresi-guru-serius.png',
   };
+  const teacherExprOptions = isTeacherFemale ? [
+    { id: 'senyum', label: 'Senyum' },
+    { id: 'tertawa', label: 'Tertawa' },
+  ] : [
+    { id: 'senyum', label: 'Senyum' },
+    { id: 'tertawa', label: 'Tertawa' },
+    { id: 'kaget', label: 'Kaget' },
+    { id: 'serius', label: 'Serius' },
+  ];
   const teacherGlassesMap = {
     'none': null,
     'bulat-hitam': '/assets/avatars/cowo/kacamata/kacamata-bulat-hitam.png',
@@ -458,9 +489,9 @@ function TeacherProfileApp() {
       const saved = JSON.parse(localStorage.getItem(avatarStorageKey) || 'null');
       if (saved && typeof saved === 'object') {
         return {
-          base: 'guru-cowo',
-          hair: teacherHairMap[saved.hair] ? saved.hair : 'belah-samping',
-          expr: teacherExprMap[saved.expr] ? saved.expr : 'senyum',
+          base: isTeacherFemale ? 'guru-cewe' : 'guru-cowo',
+          hair: teacherHairMap[saved.hair] ? saved.hair : defaultTeacherAvatar.hair,
+          expr: teacherExprMap[saved.expr] ? saved.expr : defaultTeacherAvatar.expr,
           glasses: (saved.glasses && (saved.glasses === 'none' || teacherGlassesMap[saved.glasses])) ? saved.glasses : 'none',
         };
       }
@@ -496,7 +527,7 @@ function TeacherProfileApp() {
 
   const openAvatarModal = () => {
     setDraftAvatar(avatarState);
-    setAvatarTab('hair');
+    setAvatarTab(isTeacherFemale ? 'expr' : 'hair');
     setIsAvatarModalOpen(true);
   };
   const saveAvatarCustomization = () => {
@@ -853,11 +884,11 @@ function TeacherProfileApp() {
                   <div className="w-24 h-24 rounded-full bg-[#cbe5fd] border-2 border-white shadow-md flex items-center justify-center overflow-hidden ring-1 ring-slate-200 relative">
                     {profile.avatarUrl ? (
                       <img src={profile.avatarUrl} alt="Avatar Guru" className="w-full h-full object-cover" />
-                    ) : profile.gender === 'Perempuan' ? (
-                      <div className="w-full h-full bg-gradient-to-tr from-blue-100 to-indigo-100 flex items-center justify-center">
-                        <svg className="w-14 h-14 text-blue-500" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M12 2a5 5 0 105 5 5 5 0 00-5-5zm0 12c-5.33 0-8 2.67-8 4v2h16v-2c0-1.33-2.67-4-8-4z"/>
-                        </svg>
+                    ) : isTeacherFemale ? (
+                      <div className="relative w-full h-full pointer-events-none select-none" style={{ transform: 'scale(2.45)', transformOrigin: '50% 3%' }}>
+                        <img src={femaleBaseUrl} alt="Avatar Guru Perempuan" className="absolute inset-0 z-10 w-full h-full object-contain" />
+                        <img src={teacherExprMap[avatarState.expr] || teacherExprMap.senyum} alt="" className="absolute z-20 object-contain" style={femaleExprStyle} />
+                        <img src={femaleHijabUrl} alt="" className="absolute z-30 object-fill" style={femaleHijabStyle} />
                       </div>
                     ) : (
                       <div className="relative w-full h-full pointer-events-none select-none" style={{ transform: 'scale(1.95)', transformOrigin: '50% 0%' }}>
@@ -2154,14 +2185,22 @@ function TeacherProfileApp() {
 
             {/* Live Preview Stage */}
             <div className="w-full h-56 sm:h-64 bg-gradient-to-b from-[#dbeafe] to-[#bfdbfe] relative overflow-hidden flex items-center justify-center shrink-0">
-              <div className="relative w-56 h-56 sm:w-64 sm:h-64 pointer-events-none select-none" style={{ transform: 'scale(1.95)', transformOrigin: '50% 0%' }}>
-                <img src="/assets/avatars/guru-cowo/base.png" alt="Base Avatar" className="absolute z-10 object-contain" style={{ width: '68%', left: '16.35%', top: '3%', maxWidth: 'none', height: 'auto' }} />
-                <img src={teacherExprMap[draftAvatar.expr] || teacherExprMap.senyum} alt="Ekspresi Avatar" className="absolute z-20 object-contain" style={teacherExprStyleMap[draftAvatar.expr] || teacherExprStyleMap.senyum} />
-                <img src={teacherHairMap[draftAvatar.hair] || teacherHairMap['belah-samping']} alt="Rambut Avatar" className="absolute z-30 object-contain" style={teacherHairStyleMap[draftAvatar.hair] || teacherHairStyleMap['belah-samping']} />
-                {draftAvatar.glasses && draftAvatar.glasses !== 'none' && teacherGlassesMap[draftAvatar.glasses] && (
-                  <img src={teacherGlassesMap[draftAvatar.glasses]} alt="Kacamata Avatar" className="absolute z-40 object-contain" style={{ width: '31%', left: '34.5%', top: '12.2%' }} />
-                )}
-              </div>
+              {isTeacherFemale ? (
+                <div className="relative w-56 h-56 sm:w-64 sm:h-64 pointer-events-none select-none" style={{ transform: 'scale(2.45)', transformOrigin: '50% 3%' }}>
+                  <img src={femaleBaseUrl} alt="Base Avatar Guru Perempuan" className="absolute inset-0 z-10 w-full h-full object-contain" />
+                  <img src={teacherExprMap[draftAvatar.expr] || teacherExprMap.senyum} alt="Ekspresi Avatar" className="absolute z-20 object-contain" style={femaleExprStyle} />
+                  <img src={femaleHijabUrl} alt="Hijab Avatar" className="absolute z-30 object-fill" style={femaleHijabStyle} />
+                </div>
+              ) : (
+                <div className="relative w-56 h-56 sm:w-64 sm:h-64 pointer-events-none select-none" style={{ transform: 'scale(1.95)', transformOrigin: '50% 0%' }}>
+                  <img src="/assets/avatars/guru-cowo/base.png" alt="Base Avatar" className="absolute z-10 object-contain" style={{ width: '68%', left: '16.35%', top: '3%', maxWidth: 'none', height: 'auto' }} />
+                  <img src={teacherExprMap[draftAvatar.expr] || teacherExprMap.senyum} alt="Ekspresi Avatar" className="absolute z-20 object-contain" style={teacherExprStyleMap[draftAvatar.expr] || teacherExprStyleMap.senyum} />
+                  <img src={teacherHairMap[draftAvatar.hair] || teacherHairMap['belah-samping']} alt="Rambut Avatar" className="absolute z-30 object-contain" style={teacherHairStyleMap[draftAvatar.hair] || teacherHairStyleMap['belah-samping']} />
+                  {draftAvatar.glasses && draftAvatar.glasses !== 'none' && teacherGlassesMap[draftAvatar.glasses] && (
+                    <img src={teacherGlassesMap[draftAvatar.glasses]} alt="Kacamata Avatar" className="absolute z-40 object-contain" style={{ width: '31%', left: '34.5%', top: '12.2%' }} />
+                  )}
+                </div>
+              )}
 
               <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between pointer-events-none">
                 <span className="px-2.5 py-1 rounded-full bg-white/85 backdrop-blur-sm text-slate-700 text-[11px] font-bold shadow-xs border border-white">
@@ -2174,20 +2213,22 @@ function TeacherProfileApp() {
             </div>
 
             {/* Category Tabs */}
-            <div className="grid grid-cols-3 border-b border-slate-200 bg-white shrink-0">
-              <button
-                type="button"
-                onClick={() => setAvatarTab('hair')}
-                className={`py-3 flex flex-col items-center justify-center gap-1 border-b-[3px] transition cursor-pointer ${
-                  avatarTab === 'hair' ? 'border-sky-500 text-sky-500' : 'border-transparent text-slate-400 hover:text-slate-600'
-                }`}
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 12a6 6 0 0 1 12 0c0-3-2-5.5-4.5-6.5-.5 1.5-2 2.5-4 2.5C7.5 8 6 9.8 6 12Z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M7 13.5v1a5 5 0 0 0 10 0v-1" />
-                </svg>
-                <span className="text-[10px] font-bold">Rambut</span>
-              </button>
+            <div className={`grid ${isTeacherFemale ? 'grid-cols-1' : 'grid-cols-3'} border-b border-slate-200 bg-white shrink-0`}>
+              {!isTeacherFemale && (
+                <button
+                  type="button"
+                  onClick={() => setAvatarTab('hair')}
+                  className={`py-3 flex flex-col items-center justify-center gap-1 border-b-[3px] transition cursor-pointer ${
+                    avatarTab === 'hair' ? 'border-sky-500 text-sky-500' : 'border-transparent text-slate-400 hover:text-slate-600'
+                  }`}
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 12a6 6 0 0 1 12 0c0-3-2-5.5-4.5-6.5-.5 1.5-2 2.5-4 2.5C7.5 8 6 9.8 6 12Z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M7 13.5v1a5 5 0 0 0 10 0v-1" />
+                  </svg>
+                  <span className="text-[10px] font-bold">Rambut</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setAvatarTab('expr')}
@@ -2201,34 +2242,31 @@ function TeacherProfileApp() {
                 </svg>
                 <span className="text-[10px] font-bold">Ekspresi</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setAvatarTab('glasses')}
-                className={`py-3 flex flex-col items-center justify-center gap-1 border-b-[3px] transition cursor-pointer ${
-                  avatarTab === 'glasses' ? 'border-sky-500 text-sky-500' : 'border-transparent text-slate-400 hover:text-slate-600'
-                }`}
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <circle cx="7" cy="13" r="3.5" />
-                  <circle cx="17" cy="13" r="3.5" />
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 13h3M3.5 13H2m20 0h-1.5" />
-                </svg>
-                <span className="text-[10px] font-bold">Kacamata</span>
-              </button>
+              {!isTeacherFemale && (
+                <button
+                  type="button"
+                  onClick={() => setAvatarTab('glasses')}
+                  className={`py-3 flex flex-col items-center justify-center gap-1 border-b-[3px] transition cursor-pointer ${
+                    avatarTab === 'glasses' ? 'border-sky-500 text-sky-500' : 'border-transparent text-slate-400 hover:text-slate-600'
+                  }`}
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <circle cx="7" cy="13" r="3.5" />
+                    <circle cx="17" cy="13" r="3.5" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 13h3M3.5 13H2m20 0h-1.5" />
+                  </svg>
+                  <span className="text-[10px] font-bold">Kacamata</span>
+                </button>
+              )}
             </div>
 
             {/* Option Panels */}
             <div data-lenis-prevent className="p-5 overflow-y-auto overscroll-contain flex-1 bg-slate-50/50 space-y-4">
               {avatarTab === 'hair' && (
                 <div className="space-y-3">
-                  <h4 className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Styling Rambut</h4>
-                  <div className="grid grid-cols-3 gap-3">
-                    {[
-                      { id: 'belah-samping', label: 'Belah Samping' },
-                      { id: 'crew-cut', label: 'Crew Cut' },
-                      { id: 'quiff', label: 'Quiff Pendek' },
-                      { id: 'bergelombang', label: 'Sapuan Samping' },
-                    ].map((opt) => (
+                  <h4 className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">{isTeacherFemale ? 'Styling Hijab' : 'Styling Rambut'}</h4>
+                  <div className={`grid ${isTeacherFemale ? 'grid-cols-2' : 'grid-cols-3'} gap-3`}>
+                    {teacherHairOptions.map((opt) => (
                       <button
                         key={opt.id}
                         type="button"
@@ -2239,7 +2277,14 @@ function TeacherProfileApp() {
                             : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                         }`}
                       >
-                        <img src={teacherHairMap[opt.id]} alt={opt.label} className="w-16 h-16 object-contain mx-auto pointer-events-none" />
+                        <div className="w-16 h-16 overflow-hidden mx-auto flex items-center justify-center">
+                          <img
+                            src={teacherHairMap[opt.id]}
+                            alt={opt.label}
+                            className="w-full h-full object-contain pointer-events-none"
+                            style={isTeacherFemale ? { transform: 'scale(2.8)', transformOrigin: '50% 10%' } : undefined}
+                          />
+                        </div>
                         <span>{opt.label}</span>
                       </button>
                     ))}
@@ -2251,12 +2296,7 @@ function TeacherProfileApp() {
                 <div className="space-y-3">
                   <h4 className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Ekspresi Wajah</h4>
                   <div className="grid grid-cols-2 gap-3">
-                    {[
-                      { id: 'senyum', label: 'Senyum' },
-                      { id: 'tertawa', label: 'Tertawa' },
-                      { id: 'kaget', label: 'Kaget' },
-                      { id: 'serius', label: 'Serius' },
-                    ].map((opt) => (
+                    {teacherExprOptions.map((opt) => (
                       <button
                         key={opt.id}
                         type="button"
@@ -2267,7 +2307,13 @@ function TeacherProfileApp() {
                             : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                         }`}
                       >
-                        <img src={teacherExprMap[opt.id]} alt={opt.label} className="w-16 h-16 object-contain mx-auto pointer-events-none" />
+                        <div className="w-16 h-16 overflow-hidden mx-auto flex items-center justify-center">
+                          <img
+                            src={teacherExprMap[opt.id]}
+                            alt={opt.label}
+                            className="w-full h-full object-contain pointer-events-none"
+                          />
+                        </div>
                         <span>{opt.label}</span>
                       </button>
                     ))}

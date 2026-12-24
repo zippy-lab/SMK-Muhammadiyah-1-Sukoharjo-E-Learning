@@ -371,11 +371,19 @@ function getDefaultParentAvatar(isFemale) {
     : { head: 'rambut-belah-samping', expr: 'muda-senyum' };
 }
 
+const FEMALE_HIJAB_STYLE_MAP = {
+  'hijab-mauve': { width: '40.6%', left: '29.6%', top: '0.8%', maxWidth: 'none', height: 'auto' },
+  'hijab-sage': { width: '43%', left: '28.5%', top: '-2.3%', maxWidth: 'none', height: 'auto' },
+  'hijab-navy': { width: '53%', left: '23.5%', top: '-0.5%', maxWidth: 'none', height: 'auto' },
+  'hijab-taupe': { width: '54%', left: '23%', top: '-0.2%', maxWidth: 'none', height: 'auto' },
+};
+
 function ParentAvatarIllustration({ isFemale = false, avatarConfig = null, rounded = true, className = "w-full h-full" }) {
   const palette = isFemale ? PARENT_AVATAR_ASSETS.female : PARENT_AVATAR_ASSETS.male;
   const cfg = avatarConfig || getDefaultParentAvatar(isFemale);
   const headItem = palette.headOptions.find(o => o.id === cfg.head) || palette.headOptions[0];
   const exprItem = palette.exprOptions.find(o => o.id === cfg.expr) || palette.exprOptions[0];
+  const femaleHeadStyle = FEMALE_HIJAB_STYLE_MAP[headItem.id] || FEMALE_HIJAB_STYLE_MAP['hijab-navy'];
 
   return (
     <div className={`relative overflow-hidden ${rounded ? 'rounded-full bg-sky-100' : 'bg-transparent'} pointer-events-none select-none ${className}`}>
@@ -394,7 +402,7 @@ function ParentAvatarIllustration({ isFemale = false, avatarConfig = null, round
           src={headItem.src}
           alt="Hijab / Rambut Wali Murid"
           className="absolute z-30 object-contain"
-          style={isFemale ? { width: '54%', left: '22.5%', top: '-1%', maxWidth: 'none', height: 'auto' } : { width: '27.5%', left: '35.85%', top: '-1.5%' }}
+          style={isFemale ? femaleHeadStyle : { width: '27.5%', left: '35.85%', top: '-1.5%' }}
         />
       </div>
     </div>
