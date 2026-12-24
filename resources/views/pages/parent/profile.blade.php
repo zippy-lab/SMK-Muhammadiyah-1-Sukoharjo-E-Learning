@@ -53,14 +53,10 @@
     @php
         $__pUser = Auth::user();
         $__pId = Auth::id();
-        $__linkedStudentRow = null;
-        $__childCount = 0;
+        $__linkedStudentRows = collect();
 
         if ($__pId && \Illuminate\Support\Facades\Schema::hasTable('parent_student')) {
-            $__childCount = (int) \Illuminate\Support\Facades\DB::table('parent_student')
-                ->where('parent_id', $__pId)
-                ->count();
-            $__linkedStudentRow = \Illuminate\Support\Facades\DB::table('parent_student as ps')
+            $__linkedStudentRows = \Illuminate\Support\Facades\DB::table('parent_student as ps')
                 ->join('users as s', 's.id', '=', 'ps.student_id')
                 ->leftJoin('student_profiles as sp', 'sp.user_id', '=', 's.id')
                 ->leftJoin('student_enrollments as se', function ($j) {
@@ -82,15 +78,12 @@
                     'cg.name as class_name',
                     'c.name as major_name'
                 )
-                ->first();
+                ->orderBy('s.name')
+                ->get();
         }
 
-        if (!$__linkedStudentRow && $__pId && \Illuminate\Support\Facades\Schema::hasTable('parent_student_links')) {
-            $__childCount = max($__childCount, (int) \Illuminate\Support\Facades\DB::table('parent_student_links')
-                ->where('parent_user_id', $__pId)
-                ->whereNull('revoked_at')
-                ->count());
-            $__linkedStudentRow = \Illuminate\Support\Facades\DB::table('parent_student_links as psl')
+        if ($__pId && \Illuminate\Support\Facades\Schema::hasTable('parent_student_links')) {
+            $__extraRows = \Illuminate\Support\Facades\DB::table('parent_student_links as psl')
                 ->join('users as s', 's.id', '=', 'psl.student_user_id')
                 ->leftJoin('student_profiles as sp', 'sp.user_id', '=', 's.id')
                 ->leftJoin('student_enrollments as se', function ($j) {
@@ -113,29 +106,51 @@
                     'cg.name as class_name',
                     'c.name as major_name'
                 )
-                ->first();
+                ->orderBy('s.name')
+                ->get();
+
+            $__linkedStudentRows = $__linkedStudentRows->concat($__extraRows)->unique('id')->values();
         }
 
-        $__sGenderRaw = strtoupper(trim((string) ($__linkedStudentRow->profile_gender ?? $__linkedStudentRow->user_gender ?? 'L')));
-        $__sIsFemale = ($__sGenderRaw === 'P' || str_contains(strtolower($__sGenderRaw), 'perempuan'));
-        $__sBirth = !empty($__linkedStudentRow->birth_date)
-            ? \Illuminate\Support\Carbon::parse($__linkedStudentRow->birth_date)->translatedFormat('d F Y')
-            : '-';
+        $__childCount = $__linkedStudentRows->count();
+        $__linkedStudentsPayload = $__linkedStudentRows->map(function ($row) use ($__childCount) {
+            $gRaw = strtoupper(trim((string) ($row->profile_gender ?? $row->user_gender ?? 'L')));
+            $isFem = ($gRaw === 'P' || str_contains(strtolower($gRaw), 'perempuan'));
+            $birth = !empty($row->birth_date)
+                ? \Illuminate\Support\Carbon::parse($row->birth_date)->translatedFormat('d F Y')
+                : '-';
 
-        $__linkedStudentPayload = [
-            'userId' => $__linkedStudentRow ? (int) $__linkedStudentRow->id : null,
-            'name' => $__linkedStudentRow->name ?? 'Belum Tertaut',
-            'class' => $__linkedStudentRow->class_name ?? 'Belum ada kelas',
-            'majorName' => $__linkedStudentRow->major_name ?? 'SMK Mutuharjo',
-            'nisn' => ($__linkedStudentRow->nisn ?? $__linkedStudentRow->nis ?? '-'),
-            'birthDate' => $__sBirth,
-            'gender' => $__linkedStudentRow ? ($__sIsFemale ? 'Perempuan' : 'Laki-laki') : '-',
-            'isFemale' => $__sIsFemale,
-            'status' => $__linkedStudentRow ? (((int) ($__linkedStudentRow->is_active ?? 1)) === 1 ? 'Aktif' : 'Nonaktif') : '-',
+            return [
+                'userId' => (int) $row->id,
+                'name' => $row->name ?? 'Belum Tertaut',
+                'class' => $row->class_name ?? 'Belum ada kelas',
+                'majorName' => $row->major_name ?? 'SMK Mutuharjo',
+                'nisn' => ($row->nisn ?? $row->nis ?? '-'),
+                'birthDate' => $birth,
+                'gender' => $isFem ? 'Perempuan' : 'Laki-laki',
+                'isFemale' => $isFem,
+                'status' => ((int) ($row->is_active ?? 1)) === 1 ? 'Aktif' : 'Nonaktif',
+                'attendance' => '96%',
+                'averageGrade' => '88,5',
+                'childCount' => max(0, $__childCount),
+                'avatarStorageKey' => 'smk_mutuharjo_avatar_v2_user_' . $row->id,
+            ];
+        })->values()->all();
+
+        $__linkedStudentPayload = $__linkedStudentsPayload[0] ?? [
+            'userId' => null,
+            'name' => 'Belum Tertaut',
+            'class' => 'Belum ada kelas',
+            'majorName' => 'SMK Mutuharjo',
+            'nisn' => '-',
+            'birthDate' => '-',
+            'gender' => '-',
+            'isFemale' => false,
+            'status' => '-',
             'attendance' => '96%',
             'averageGrade' => '88,5',
-            'childCount' => max(0, $__childCount),
-            'avatarStorageKey' => $__linkedStudentRow ? ('smk_mutuharjo_avatar_v2_user_' . $__linkedStudentRow->id) : null,
+            'childCount' => 0,
+            'avatarStorageKey' => null,
         ];
     @endphp
     <script>
@@ -165,6 +180,7 @@
             role: 'Wali Murid'
         };
         window.__LINKED_STUDENT__ = {!! json_encode($__linkedStudentPayload) !!};
+        window.__LINKED_STUDENTS__ = {!! json_encode($__linkedStudentsPayload) !!};
     </script>
 
     @verbatim
@@ -548,6 +564,10 @@ function ParentProfileApp() {
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false);
   const [isChildDetailModalOpen, setIsChildDetailModalOpen] = useState(false);
+  const [selectedChildForModal, setSelectedChildForModal] = useState(studentInfo);
+  const linkedStudents = Array.isArray(window.__LINKED_STUDENTS__) && window.__LINKED_STUDENTS__.length > 0
+    ? window.__LINKED_STUDENTS__
+    : [studentInfo];
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [avatarTab, setAvatarTab] = useState('head');
   const [toastMessage, setToastMessage] = useState(null);
@@ -760,95 +780,45 @@ function ParentProfileApp() {
           {/* --- HERO BANNER ATAS (TETAP SAAT SCROLL + FADE MASK) --- */}
           <div className="sticky top-0 z-30 -mt-4 sm:-mt-6 md:-mt-8 pointer-events-none">
             <div className="bg-slate-50 pt-4 sm:pt-6 md:pt-8 pb-1">
-              <div className="pointer-events-auto bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white rounded-3xl p-4 sm:p-6 lg:px-7 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 lg:gap-6 shadow-md relative overflow-hidden">
-            
+              <div className="pointer-events-auto bg-gradient-to-r from-blue-50 via-sky-50/80 to-white border border-blue-100/90 text-slate-900 rounded-3xl p-4 sm:p-6 lg:px-7 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 lg:gap-6 shadow-xs relative overflow-hidden">
+
             {/* Background Decorative Circles */}
-            <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-white/10 pointer-events-none"></div>
-            <div className="absolute -bottom-16 right-48 w-40 h-40 rounded-full bg-white/5 pointer-events-none"></div>
+            <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-blue-200/25 pointer-events-none"></div>
+            <div className="absolute -bottom-16 right-48 w-40 h-40 rounded-full bg-sky-200/25 pointer-events-none"></div>
 
             <div className="z-10">
-              <span className="bg-white/15 border border-white/25 text-xs font-medium px-3 py-1 rounded-full inline-block mb-2">
-                {activeMenu === 'dashboard' ? 'SMK Mutuharjo > Dashboard' : 'SMK Mutuharjo > Profil'}
-              </span>
-              <h1 className="text-2xl font-bold tracking-tight text-white block">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 block">
                 {activeMenu === 'dashboard' ? 'Dashboard Wali Murid' : 'Profil Wali Murid'}
               </h1>
-              <p className="text-sm text-blue-100 mt-1">
+              <p className="text-sm text-slate-600 mt-1.5 max-w-xl">
                 {activeMenu === 'dashboard'
                   ? 'Pantau perkembangan akademik, kehadiran, dan pengumuman sekolah untuk anak Anda.'
                   : 'Kelola informasi akun dan data keluarga Anda di SMK Mutuharjo E-Learning'}
               </p>
+
+              {/* Elemen Kartu Keluarga & Tautan Anak (sesuai maskot) */}
+              <div className="flex flex-wrap items-center gap-2 mt-3.5">
+                {linkedStudents.map((child, idx) => (
+                  <span key={child.userId || idx} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-blue-200/80 text-[11px] font-bold text-slate-700 shadow-2xs">
+                    <Icons.Users className="w-3.5 h-3.5 text-blue-600" />
+                    <span>Anak Tertaut: {child.name} ({child.class})</span>
+                  </span>
+                ))}
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  <span>Data Keluarga Terverifikasi</span>
+                </span>
+              </div>
             </div>
 
-            {/* Notification & Mini Profile Dropdown */}
-            <div className="flex items-center gap-3 z-10 self-end md:self-auto">
-              {/* Notification Bell */}
-              <button
-                type="button"
-                title="1 Notifikasi Baru"
-                onClick={() => showToast('1 Pengumuman Baru: Libur Semester Ganjil 2026/2027')}
-                className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center transition relative cursor-pointer"
-              >
-                <Icons.Bell className="w-5 h-5 text-white" />
-                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-500 text-[10px] font-bold text-white flex items-center justify-center ring-2 ring-blue-600">
-                  1
-                </span>
-              </button>
-
-              {/* Profile Dropdown */}
-              <div className="relative" ref={dropdownRef}>
-                <button
-                  type="button"
-                  onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-2.5 bg-white/15 hover:bg-white/25 border border-white/25 rounded-full py-1.5 pl-1.5 pr-3 transition cursor-pointer"
-                >
-                  <div className="w-8 h-8 rounded-full bg-white text-blue-700 font-bold text-xs flex items-center justify-center shadow-xs">
-                    PW
-                  </div>
-                  <span className="text-xs font-bold text-white">{profile.name}</span>
-                  <Icons.ChevronDown className={`w-3.5 h-3.5 text-white/80 transition-transform duration-200 ${userDropdownOpen ? 'rotate-180' : ''}`} />
-                </button>
-
-                {/* Dropdown Menu */}
-                {userDropdownOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-52 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150 text-slate-800">
-                    <div className="px-4 py-2 border-b border-slate-100">
-                      <p className="text-xs font-bold text-slate-900">{profile.name}</p>
-                      <p className="text-[10px] text-slate-400 font-mono">@{profile.username}</p>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => { setUserDropdownOpen(false); handleOpenEditModal(); }}
-                      className="w-full text-left flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:text-blue-600 hover:bg-blue-50/70 transition-colors cursor-pointer"
-                    >
-                      <Icons.User className="w-4 h-4 text-slate-400" />
-                      <span>Ubah Profil</span>
-                    </button>
-
-                    <a
-                      href={routes.waliDashboard}
-                      className="w-full text-left flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:text-blue-600 hover:bg-blue-50/70 transition-colors cursor-pointer"
-                    >
-                      <Icons.Home className="w-4 h-4 text-slate-400" />
-                      <span>Dashboard Wali</span>
-                    </a>
-
-                    <div className="border-t border-slate-100 my-1"></div>
-
-                    <form method="POST" action={routes.logout} className="m-0">
-                      <input type="hidden" name="_token" value={document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')} />
-                      <button
-                        type="submit"
-                        className="w-full text-left flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50/70 transition-colors cursor-pointer"
-                      >
-                        <Icons.Logout className="w-4 h-4 text-rose-500" />
-                        <span>Keluar</span>
-                      </button>
-                    </form>
-                  </div>
-                )}
-              </div>
+            {/* Kanan: Maskot Burung Hantu & Kartu Keluarga */}
+            <div className="relative z-10 flex items-center justify-center self-center lg:self-auto shrink-0 md:-my-6 md:mr-2">
+              <div className="pointer-events-none absolute inset-x-6 bottom-2 h-4 rounded-full bg-blue-900/15 blur-md"></div>
+              <img
+                src="/media/maskot-profil-wali-murid"
+                alt="Maskot Burung Hantu dan Kartu Keluarga"
+                className="relative z-10 w-36 h-36 sm:w-44 sm:h-44 md:w-48 md:h-48 object-contain drop-shadow-[0_10px_18px_rgba(30,64,175,0.18)] select-none pointer-events-none"
+              />
             </div>
               </div>
             </div>
@@ -1048,61 +1018,66 @@ function ParentProfileApp() {
                     <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                       <Icons.Users className="w-4 h-4 text-blue-600" />
                     </div>
-                    <h3 className="text-base font-bold text-slate-900">Informasi Anak</h3>
+                    <h3 className="text-base font-bold text-slate-900">Informasi Anak ({linkedStudents.length})</h3>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setIsChildDetailModalOpen(true)}
-                    className="border border-blue-200 text-blue-600 hover:bg-blue-50 rounded-full px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
-                  >
-                    <Icons.Eye className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Lihat Detail</span>
-                  </button>
                 </div>
 
-                {/* Anak Detail Box */}
-                <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 mt-2">
-                  {/* Avatar Siswa */}
-                  <div className="w-24 h-24 rounded-full bg-blue-100 shrink-0 shadow-xs overflow-hidden">
-                    <StudentAvatarIllustration student={studentInfo} className="w-full h-full" />
-                  </div>
+                {/* Daftar Semua Anak Tertaut */}
+                <div className="divide-y divide-slate-100">
+                  {linkedStudents.map((child, idx) => (
+                    <div key={child.userId || idx} className={`flex flex-col sm:flex-row items-center sm:items-start gap-5 ${idx > 0 ? 'pt-5 mt-5' : 'mt-2'}`}>
+                      {/* Avatar Siswa */}
+                      <div className="w-24 h-24 rounded-full bg-blue-100 shrink-0 shadow-xs overflow-hidden">
+                        <StudentAvatarIllustration student={child} className="w-full h-full" />
+                      </div>
 
-                  {/* Info Siswa */}
-                  <div className="flex-1 w-full">
-                    <div className="text-center sm:text-left">
-                      <h4 className="text-base font-bold text-slate-900">{studentInfo.name}</h4>
-                      <span className="bg-blue-50 text-blue-600 text-xs font-semibold px-2.5 py-0.5 rounded-full inline-block mt-1 mb-2">
-                        {studentInfo.class}
-                      </span>
-                    </div>
+                      {/* Info Siswa */}
+                      <div className="flex-1 w-full">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                          <div className="text-center sm:text-left">
+                            <h4 className="text-base font-bold text-slate-900">{child.name}</h4>
+                            <span className="bg-blue-50 text-blue-600 text-xs font-semibold px-2.5 py-0.5 rounded-full inline-block mt-1">
+                              {child.class}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => { setSelectedChildForModal(child); setIsChildDetailModalOpen(true); }}
+                            className="border border-blue-200 text-blue-600 hover:bg-blue-50 rounded-full px-3.5 py-1.5 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer self-center sm:self-start"
+                          >
+                            <Icons.Eye className="w-3.5 h-3.5 text-blue-600" />
+                            <span>Lihat Detail</span>
+                          </button>
+                        </div>
 
-                    <div className="divide-y divide-slate-100 text-sm w-full">
-                      <div className="py-1.5 flex justify-between items-center text-xs">
-                        <span className="text-slate-500 font-medium w-28">NISN</span>
-                        <span className="text-slate-400 px-1">:</span>
-                        <span className="font-semibold text-slate-800 font-mono flex-1 text-right sm:text-left">{studentInfo.nisn}</span>
-                      </div>
-                      <div className="py-1.5 flex justify-between items-center text-xs">
-                        <span className="text-slate-500 font-medium w-28">Tanggal Lahir</span>
-                        <span className="text-slate-400 px-1">:</span>
-                        <span className="font-semibold text-slate-800 flex-1 text-right sm:text-left">{studentInfo.birthDate}</span>
-                      </div>
-                      <div className="py-1.5 flex justify-between items-center text-xs">
-                        <span className="text-slate-500 font-medium w-28">Jenis Kelamin</span>
-                        <span className="text-slate-400 px-1">:</span>
-                        <span className="font-semibold text-slate-800 flex-1 text-right sm:text-left">{studentInfo.gender}</span>
-                      </div>
-                      <div className="py-1.5 flex justify-between items-center text-xs">
-                        <span className="text-slate-500 font-medium w-28">Status</span>
-                        <span className="text-slate-400 px-1">:</span>
-                        <span className="font-bold text-emerald-600 flex-1 text-right sm:text-left flex items-center gap-1 sm:justify-start justify-end">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
-                          <span>{studentInfo.status}</span>
-                        </span>
+                        <div className="divide-y divide-slate-100 text-sm w-full">
+                          <div className="py-1.5 flex justify-between items-center text-xs">
+                            <span className="text-slate-500 font-medium w-28">NISN</span>
+                            <span className="text-slate-400 px-1">:</span>
+                            <span className="font-semibold text-slate-800 font-mono flex-1 text-right sm:text-left">{child.nisn}</span>
+                          </div>
+                          <div className="py-1.5 flex justify-between items-center text-xs">
+                            <span className="text-slate-500 font-medium w-28">Tanggal Lahir</span>
+                            <span className="text-slate-400 px-1">:</span>
+                            <span className="font-semibold text-slate-800 flex-1 text-right sm:text-left">{child.birthDate}</span>
+                          </div>
+                          <div className="py-1.5 flex justify-between items-center text-xs">
+                            <span className="text-slate-500 font-medium w-28">Jenis Kelamin</span>
+                            <span className="text-slate-400 px-1">:</span>
+                            <span className="font-semibold text-slate-800 flex-1 text-right sm:text-left">{child.gender}</span>
+                          </div>
+                          <div className="py-1.5 flex justify-between items-center text-xs">
+                            <span className="text-slate-500 font-medium w-28">Status</span>
+                            <span className="text-slate-400 px-1">:</span>
+                            <span className="font-bold text-emerald-600 flex-1 text-right sm:text-left flex items-center gap-1 sm:justify-start justify-end">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+                              <span>{child.status}</span>
+                            </span>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -1325,34 +1300,34 @@ function ParentProfileApp() {
 
             <div className="mt-4 flex flex-col items-center text-center pb-3">
               <div className="w-20 h-20 rounded-full bg-blue-100 shadow-xs mb-3 overflow-hidden">
-                <StudentAvatarIllustration student={studentInfo} className="w-full h-full" />
+                <StudentAvatarIllustration student={selectedChildForModal} className="w-full h-full" />
               </div>
-              <h4 className="text-base font-bold text-slate-900">{studentInfo.name}</h4>
+              <h4 className="text-base font-bold text-slate-900">{selectedChildForModal.name}</h4>
               <span className="bg-blue-50 text-blue-600 text-xs font-semibold px-3 py-0.5 rounded-full mt-1">
-                {studentInfo.class} • {studentInfo.majorName}
+                {selectedChildForModal.class} • {selectedChildForModal.majorName}
               </span>
             </div>
 
             <div className="divide-y divide-slate-100 text-xs mt-2 border-t border-b border-slate-100">
               <div className="py-2 flex justify-between">
                 <span className="text-slate-500 font-medium">Nomor Induk Siswa Nasional (NISN)</span>
-                <span className="font-semibold text-slate-800 font-mono">{studentInfo.nisn}</span>
+                <span className="font-semibold text-slate-800 font-mono">{selectedChildForModal.nisn}</span>
               </div>
               <div className="py-2 flex justify-between">
                 <span className="text-slate-500 font-medium">Tempat, Tanggal Lahir</span>
-                <span className="font-semibold text-slate-800">Sukoharjo, {studentInfo.birthDate}</span>
+                <span className="font-semibold text-slate-800">Sukoharjo, {selectedChildForModal.birthDate}</span>
               </div>
               <div className="py-2 flex justify-between">
                 <span className="text-slate-500 font-medium">Jenis Kelamin</span>
-                <span className="font-semibold text-slate-800">{studentInfo.gender}</span>
+                <span className="font-semibold text-slate-800">{selectedChildForModal.gender}</span>
               </div>
               <div className="py-2 flex justify-between">
                 <span className="text-slate-500 font-medium">Tingkat Kehadiran Semester Ini</span>
-                <span className="font-bold text-emerald-600">{studentInfo.attendance} (Sangat Baik)</span>
+                <span className="font-bold text-emerald-600">{selectedChildForModal.attendance} (Sangat Baik)</span>
               </div>
               <div className="py-2 flex justify-between">
                 <span className="text-slate-500 font-medium">Rata-rata Nilai Akademik</span>
-                <span className="font-bold text-blue-600">{studentInfo.averageGrade} (Predikat A)</span>
+                <span className="font-bold text-blue-600">{selectedChildForModal.averageGrade} (Predikat A)</span>
               </div>
               <div className="py-2 flex justify-between">
                 <span className="text-slate-500 font-medium">Status Siswa</span>

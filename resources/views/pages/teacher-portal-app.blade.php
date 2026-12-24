@@ -22,10 +22,17 @@
     </script>
     <title>SMK Mutuharjo Teacher Portal</title>
     <script>
+        @php
+            $__tUser = Auth::user();
+            $__tGenderRaw = strtoupper(trim((string) ($__tUser ? ($__tUser->gender ?? 'L') : 'L')));
+            $__tIsFemale = ($__tGenderRaw === 'P' || str_contains(strtolower($__tGenderRaw), 'perempuan') || str_contains(strtolower($__tGenderRaw), 'wanita'));
+        @endphp
         window.__AUTH_TEACHER__ = {
-            name: {!! json_encode(Auth::check() ? Auth::user()->name : 'Bpk. Budi Santoso, S.Kom.') !!},
-            username: {!! json_encode(Auth::check() ? (Auth::user()->username ?? 'guru') : 'guru') !!},
-            avatarStorageKey: {!! json_encode(Auth::check() ? ('smk_mutuharjo_avatar_v2_user_' . Auth::id()) : 'smk_mutuharjo_avatar_v2') !!}
+            name: {!! json_encode($__tUser ? $__tUser->name : 'Bpk. Budi Santoso, S.Kom.') !!},
+            username: {!! json_encode($__tUser ? ($__tUser->username ?? 'guru') : 'guru') !!},
+            gender: {!! json_encode($__tIsFemale ? 'P' : 'L') !!},
+            isFemale: {!! json_encode($__tIsFemale) !!},
+            avatarStorageKey: {!! json_encode($__tUser ? ('smk_mutuharjo_avatar_v2_user_' . $__tUser->id) : 'smk_mutuharjo_avatar_v2') !!}
         };
         @php
             $dbStudents = [];

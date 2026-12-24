@@ -415,6 +415,12 @@ Route::get('/media/maskot-laporan-rekap', function () {
     return response()->file($path, ['Cache-Control' => 'public, max-age=86400']);
 })->name('media.maskot-laporan-rekap');
 
+Route::get('/media/maskot-profil-wali-murid', function () {
+    $path = base_path('asset/asset hero banner wali murid/Stiker burung hantu dan kartu keluarga.png');
+    abort_unless(is_file($path), 404);
+    return response()->file($path, ['Cache-Control' => 'public, max-age=86400']);
+})->name('media.maskot-profil-wali-murid');
+
 Route::get('/media/maskot-pengaturan-sekolah', function () {
     $path = base_path('asset/asset maskot/Burung Hantu Mengatur Sekolah-1.png');
     abort_unless(is_file($path), 404);

@@ -2962,9 +2962,10 @@ KUNCI: <header> digunakan untuk bagian kepala halaman/artikel (logo, judul), sed
                                     </div>
                                     <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 mb-2">
                                         Selamat Datang, {(() => {
-                                            const raw = String(window.__AUTH_TEACHER__?.name || 'Budi Santoso').replace(/^(Bpk\.|Ibu\.|Dr\.|Drs\.|Ir\.)\s*/i, '').trim();
+                                            const raw = String(window.__AUTH_TEACHER__?.name || 'Budi Santoso').replace(/^(Bpk\.|Ibu\.|Ibu|Pak|Dr\.|Drs\.|Ir\.)\s*/i, '').trim();
                                             const first = raw.split(/\s+/)[0] || 'Guru';
-                                            return `Pak ${first}`;
+                                            const isFemale = Boolean(window.__AUTH_TEACHER__?.isFemale);
+                                            return `${isFemale ? 'Bu' : 'Pak'} ${first}`;
                                         })()}!
                                     </h2>
                                     <p className="text-slate-600 text-xs md:text-sm leading-relaxed mb-5">
