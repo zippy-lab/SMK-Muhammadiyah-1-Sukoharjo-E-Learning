@@ -371,13 +371,37 @@ class AdminClassScheduleController extends Controller
         foreach ($validated['student_ids'] as $sid) {
             DB::table('student_enrollments')
                 ->where('student_user_id', $sid)
+                ->where('academic_year_id', '!=', $yearId)
                 ->where('status', 'active')
                 ->update(['status' => 'transferred', 'ended_on' => $now->toDateString(), 'updated_at' => $now]);
 
-            DB::table('student_enrollments')->updateOrInsert(
-                ['student_user_id' => $sid, 'academic_year_id' => $yearId, 'class_group_id' => $classId],
-                ['status' => 'active', 'enrolled_on' => $now->toDateString(), 'ended_on' => null, 'updated_at' => $now, 'created_at' => $now]
-            );
+            $existing = DB::table('student_enrollments')
+                ->where('student_user_id', $sid)
+                ->where('academic_year_id', $yearId)
+                ->first();
+
+            if ($existing) {
+                DB::table('student_enrollments')
+                    ->where('id', $existing->id)
+                    ->update([
+                        'class_group_id' => $classId,
+                        'status' => 'active',
+                        'enrolled_on' => $now->toDateString(),
+                        'ended_on' => null,
+                        'updated_at' => $now,
+                    ]);
+            } else {
+                DB::table('student_enrollments')->insert([
+                    'student_user_id' => $sid,
+                    'academic_year_id' => $yearId,
+                    'class_group_id' => $classId,
+                    'status' => 'active',
+                    'enrolled_on' => $now->toDateString(),
+                    'ended_on' => null,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
         }
 
         return response()->json(['success' => true, 'message' => count($validated['student_ids']) . ' siswa berhasil ditambahkan ke kelas.']);
@@ -881,21 +905,21 @@ class AdminClassScheduleController extends Controller
                 'hari' => 'Senin',
                 'jam_pelajaran' => '1',
                 'waktu' => '07:00 - 07:40',
-                'mata_pelajaran' => 'Matematika',
+                'kode_mapel' => 'MTK',
                 'kode_guru' => 'GR001',
             ],
             [
                 'hari' => 'Senin',
                 'jam_pelajaran' => '2',
                 'waktu' => '07:40 - 08:20',
-                'mata_pelajaran' => 'Matematika',
+                'kode_mapel' => 'MTK',
                 'kode_guru' => 'GR001',
             ],
             [
                 'hari' => 'Senin',
                 'jam_pelajaran' => '3',
                 'waktu' => '08:20 - 09:00',
-                'mata_pelajaran' => 'Bahasa Indonesia',
+                'kode_mapel' => 'IND',
                 'kode_guru' => 'GR002',
             ],
         ];
@@ -929,6 +953,7 @@ class AdminClassScheduleController extends Controller
             ->where('timetable_slots.package_id', $packageId)
             ->select(
                 'timetable_slots.*',
+                'subjects.code as subject_code',
                 'subjects.name as subject_name',
                 'users.name as teacher_name',
                 'users.username as teacher_username',
@@ -947,7 +972,7 @@ class AdminClassScheduleController extends Controller
                 if (!$hit) {
                     continue;
                 }
-                $subj = trim((string) ($hit->subject_name ?: ($hit->custom_label ?: '')));
+                $subj = trim((string) ($hit->subject_code ?: ($hit->subject_name ?: ($hit->custom_label ?: ''))));
                 $teacherCode = trim((string) ($hit->teacher_internal_code ?: ($hit->teacher_code ?: ($hit->teacher_username ?: $hit->teacher_name ?: ''))));
                 $start = substr((string) ($pCol['start'] ?? ''), 0, 5);
                 $end = substr((string) ($pCol['end'] ?? ''), 0, 5);
@@ -955,7 +980,7 @@ class AdminClassScheduleController extends Controller
                     'hari' => $day,
                     'jam_pelajaran' => (string) $pNo,
                     'waktu' => ($start && $end) ? "{$start} - {$end}" : '',
-                    'mata_pelajaran' => $subj,
+                    'kode_mapel' => $subj,
                     'kode_guru' => $teacherCode,
                 ];
             }
@@ -997,6 +1022,7 @@ class AdminClassScheduleController extends Controller
             ->leftJoin('teacher_profiles as tp', 'tp.user_id', '=', 'timetable_slots.teacher_id')
             ->select(
                 'timetable_slots.*',
+                'subjects.code as subject_code',
                 'subjects.name as subject_name',
                 'users.name as teacher_name',
                 'users.username as teacher_username',
@@ -1189,18 +1215,21 @@ class AdminClassScheduleController extends Controller
         $firstHdr = strtolower($headerRaw[0] ?? '');
         $headerNorm = array_map(fn ($h) => strtolower(trim(str_replace([' ', '-'], '_', preg_replace('/^\xEF\xBB\xBF/', '', (string) $h)))), $headerRaw);
 
-        // 0. NEW FLAT 5-COLUMN TABULAR FORMAT: hari | jam_pelajaran | waktu | mata_pelajaran | kode_guru
+        // 0. NEW FLAT 5-COLUMN TABULAR FORMAT: hari | jam_pelajaran | waktu | kode_mapel | kode_guru
+        $hasMapelCol = in_array('kode_mapel', $headerNorm, true) || in_array('mata_pelajaran', $headerNorm, true);
         $hasTabularCols = in_array('hari', $headerNorm, true)
             && in_array('jam_pelajaran', $headerNorm, true)
             && in_array('waktu', $headerNorm, true)
-            && in_array('mata_pelajaran', $headerNorm, true)
+            && $hasMapelCol
             && in_array('kode_guru', $headerNorm, true);
 
         if ($hasTabularCols) {
             $idxHari = array_search('hari', $headerNorm, true);
             $idxJam = array_search('jam_pelajaran', $headerNorm, true);
             $idxWaktu = array_search('waktu', $headerNorm, true);
-            $idxMapel = array_search('mata_pelajaran', $headerNorm, true);
+            $idxMapel = in_array('kode_mapel', $headerNorm, true)
+                ? array_search('kode_mapel', $headerNorm, true)
+                : array_search('mata_pelajaran', $headerNorm, true);
             $idxGuru = array_search('kode_guru', $headerNorm, true);
 
             $parsedRows = [];
@@ -1214,7 +1243,7 @@ class AdminClassScheduleController extends Controller
                     'hari' => trim((string) ($row[$idxHari] ?? '')),
                     'jam_pelajaran' => trim((string) ($row[$idxJam] ?? '')),
                     'waktu' => trim((string) ($row[$idxWaktu] ?? '')),
-                    'mata_pelajaran' => trim((string) ($row[$idxMapel] ?? '')),
+                    'kode_mapel' => trim((string) ($row[$idxMapel] ?? '')),
                     'kode_guru' => trim((string) ($row[$idxGuru] ?? '')),
                 ];
             }
@@ -1821,13 +1850,37 @@ class AdminClassScheduleController extends Controller
         foreach ($validated['student_ids'] as $sid) {
             DB::table('student_enrollments')
                 ->where('student_user_id', $sid)
+                ->where('academic_year_id', '!=', $yearId)
                 ->where('status', 'active')
                 ->update(['status' => 'transferred', 'ended_on' => $now->toDateString(), 'updated_at' => $now]);
 
-            DB::table('student_enrollments')->updateOrInsert(
-                ['student_user_id' => $sid, 'academic_year_id' => $yearId, 'class_group_id' => $targetClass->id],
-                ['status' => 'active', 'enrolled_on' => $now->toDateString(), 'ended_on' => null, 'updated_at' => $now, 'created_at' => $now]
-            );
+            $existing = DB::table('student_enrollments')
+                ->where('student_user_id', $sid)
+                ->where('academic_year_id', $yearId)
+                ->first();
+
+            if ($existing) {
+                DB::table('student_enrollments')
+                    ->where('id', $existing->id)
+                    ->update([
+                        'class_group_id' => $targetClass->id,
+                        'status' => 'active',
+                        'enrolled_on' => $now->toDateString(),
+                        'ended_on' => null,
+                        'updated_at' => $now,
+                    ]);
+            } else {
+                DB::table('student_enrollments')->insert([
+                    'student_user_id' => $sid,
+                    'academic_year_id' => $yearId,
+                    'class_group_id' => $targetClass->id,
+                    'status' => 'active',
+                    'enrolled_on' => $now->toDateString(),
+                    'ended_on' => null,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
         }
 
         return response()->json([

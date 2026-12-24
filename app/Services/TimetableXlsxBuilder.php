@@ -28,10 +28,10 @@ class TimetableXlsxBuilder
 
     /**
      * Build a real .xlsx binary string for a flat 5-column tabular timetable workbook
-     * (Sheet 1: "Jadwal Kelas" with columns hari, jam_pelajaran, waktu, mata_pelajaran, kode_guru;
-     *  Sheet 2: "Panduan Pengisian" with instructions, teacher code directory, and subject list).
+     * (Sheet 1: "Jadwal Kelas" with columns hari, jam_pelajaran, waktu, kode_mapel, kode_guru;
+     *  Sheet 2: "Panduan Pengisian" with instructions, teacher code directory, and subject code list).
      *
-     * @param array<int, array{hari:string, jam_pelajaran:string|int, waktu:string, mata_pelajaran:string, kode_guru:string}> $rows
+     * @param array<int, array{hari:string, jam_pelajaran:string|int, waktu:string, kode_mapel:string, kode_guru:string}> $rows
      * @param string $sheetTitle
      * @param array<int, array{code:string, name:string}> $teacherDirectory
      * @param array<int, array{code:string, name:string}> $subjectDirectory
@@ -43,8 +43,8 @@ class TimetableXlsxBuilder
         array $teacherDirectory = [],
         array $subjectDirectory = []
     ): string {
-        $headers = ['hari', 'jam_pelajaran', 'waktu', 'mata_pelajaran', 'kode_guru'];
-        $colWidths = [14, 16, 20, 34, 18];
+        $headers = ['hari', 'jam_pelajaran', 'waktu', 'kode_mapel', 'kode_guru'];
+        $colWidths = [14, 16, 20, 22, 18];
 
         // Sheet 1: "Jadwal Kelas"
         $s1Rows = [];
@@ -61,7 +61,7 @@ class TimetableXlsxBuilder
                 (string) ($r['hari'] ?? ''),
                 (string) ($r['jam_pelajaran'] ?? ''),
                 (string) ($r['waktu'] ?? ''),
-                (string) ($r['mata_pelajaran'] ?? ''),
+                (string) ($r['kode_mapel'] ?? ($r['mata_pelajaran'] ?? '')),
                 (string) ($r['kode_guru'] ?? ''),
             ];
             $cells = [];
@@ -88,11 +88,11 @@ class TimetableXlsxBuilder
         // Sheet 2: "Panduan Pengisian"
         $guideLines = [
             ['Panduan Pengisian Template Jadwal Pelajaran — SMK Mutuharjo E-Learning', 1],
-            ['1. Gunakan sheet "Jadwal Kelas" dengan struktur 5 kolom wajib di Baris 1: hari | jam_pelajaran | waktu | mata_pelajaran | kode_guru.', 5],
+            ['1. Gunakan sheet "Jadwal Kelas" dengan struktur 5 kolom wajib di Baris 1: hari | jam_pelajaran | waktu | kode_mapel | kode_guru.', 5],
             ['2. Kolom hari: isi dengan Senin, Selasa, Rabu, Kamis, Jumat, atau Sabtu.', 5],
             ['3. Kolom jam_pelajaran: isi dengan angka urutan jam pelajaran (contoh: 1, 2, 3, dst.).', 5],
             ['4. Kolom waktu: wajib menggunakan format rentang HH:mm - HH:mm (contoh: 07:00 - 07:40 atau 07:00-07:40) dengan jam mulai < jam selesai.', 5],
-            ['5. Kolom mata_pelajaran: isi sesuai nama resmi mata pelajaran yang terdaftar di sistem (lihat daftar referensi di bawah).', 5],
+            ['5. Kolom kode_mapel: isi sesuai Kode Mapel resmi yang terdaftar di sistem (lihat daftar referensi di bawah).', 5],
             ['6. Kolom kode_guru: isi sesuai Kode Guru (internal_code / username) yang terdaftar di sistem (lihat daftar referensi di bawah).', 5],
             ['7. Sistem menerapkan validasi ketat All-or-Nothing: jika ada 1 baris tidak valid, seluruh impor dibatalkan.', 5],
         ];
@@ -126,8 +126,8 @@ class TimetableXlsxBuilder
         if (!empty($subjectDirectory)) {
             $rNum++;
             $s2Rows[] = '<row r="' . $rNum . '" ht="26" customHeight="1">'
-                . '<c r="A' . $rNum . '" t="inlineStr" s="1"><is><t>Kode Mapel</t></is></c>'
-                . '<c r="B' . $rNum . '" t="inlineStr" s="1"><is><t>mata_pelajaran (Nama Resmi)</t></is></c>'
+                . '<c r="A' . $rNum . '" t="inlineStr" s="1"><is><t>kode_mapel</t></is></c>'
+                . '<c r="B' . $rNum . '" t="inlineStr" s="1"><is><t>Nama Resmi Mata Pelajaran</t></is></c>'
                 . '</row>';
             $rNum++;
             foreach ($subjectDirectory as $sRow) {

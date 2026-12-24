@@ -411,7 +411,7 @@ class AdminImportValidator
             'sabtu' => 'Sabtu',
         ];
 
-        $subjects = DB::table('subjects')->where('is_active', 1)->get(['id', 'name']);
+        $subjects = DB::table('subjects')->where('is_active', 1)->get(['id', 'code', 'name']);
 
         $teacherIds = DB::table('role_user')
             ->join('roles', 'roles.id', '=', 'role_user.role_id')
@@ -432,7 +432,7 @@ class AdminImportValidator
             $hariRaw = trim((string) ($r['hari'] ?? ''));
             $jamRaw = trim((string) ($r['jam_pelajaran'] ?? ''));
             $waktuRaw = trim((string) ($r['waktu'] ?? ''));
-            $mapelRaw = trim((string) ($r['mata_pelajaran'] ?? ''));
+            $mapelRaw = trim((string) ($r['kode_mapel'] ?? ($r['mata_pelajaran'] ?? '')));
             $kodeGuruRaw = trim((string) ($r['kode_guru'] ?? ''));
 
             $rowErrors = [];
@@ -468,12 +468,17 @@ class AdminImportValidator
             }
 
             $subjMatch = $mapelRaw !== ''
-                ? $subjects->first(fn ($s) => strcasecmp(trim((string) $s->name), $mapelRaw) === 0)
+                ? $subjects->first(function ($s) use ($mapelRaw) {
+                    $code = trim((string) ($s->code ?? ''));
+                    $name = trim((string) ($s->name ?? ''));
+                    return ($code !== '' && strcasecmp($code, $mapelRaw) === 0)
+                        || ($name !== '' && strcasecmp($name, $mapelRaw) === 0);
+                })
                 : null;
             if ($mapelRaw === '') {
-                $rowErrors[] = 'Kolom mata_pelajaran wajib diisi.';
+                $rowErrors[] = 'Kolom kode_mapel wajib diisi.';
             } elseif (!$subjMatch) {
-                $rowErrors[] = "Mata pelajaran '{$mapelRaw}' tidak ditemukan di data mata pelajaran.";
+                $rowErrors[] = "Kode Mapel '{$mapelRaw}' tidak ditemukan di data mata pelajaran.";
             }
 
             $tchMatch = null;

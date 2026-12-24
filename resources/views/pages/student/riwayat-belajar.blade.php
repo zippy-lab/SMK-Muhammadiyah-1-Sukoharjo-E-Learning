@@ -22,8 +22,73 @@
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    @php
+        $__stuUser = Auth::user();
+        $__scheduleCards = [];
+        if ($__stuUser && \Illuminate\Support\Facades\Schema::hasTable('student_enrollments') && \Illuminate\Support\Facades\Schema::hasTable('class_schedules')) {
+            $__activeClassId = \Illuminate\Support\Facades\DB::table('student_enrollments')
+                ->where('student_user_id', $__stuUser->id)
+                ->where('status', 'active')
+                ->value('class_group_id');
+
+            $__progressRows = \Illuminate\Support\Facades\Schema::hasTable('student_learning_progress')
+                ? \Illuminate\Support\Facades\DB::table('student_learning_progress')
+                    ->where('student_user_id', $__stuUser->id)
+                    ->get()
+                : collect();
+
+            if ($__activeClassId) {
+                $__schedRows = \Illuminate\Support\Facades\DB::table('class_schedules as cs')
+                    ->join('subjects as sub', 'sub.id', '=', 'cs.subject_id')
+                    ->leftJoin('users as guru', 'guru.id', '=', 'cs.teacher_id')
+                    ->where('cs.class_id', $__activeClassId)
+                    ->select('sub.id as subject_id', 'sub.code as subject_code', 'sub.name as subject_name', 'sub.category as subject_category', 'guru.name as teacher_name')
+                    ->orderBy('sub.name')
+                    ->get()
+                    ->groupBy('subject_id');
+
+                foreach ($__schedRows as $__subjId => $__group) {
+                    $__first = $__group->first();
+                    $__teacherName = $__group->pluck('teacher_name')->filter()->first() ?: 'Guru Pengampu';
+                    $__subjName = $__first->subject_name ?? 'Mata Pelajaran';
+                    $__slug = \Illuminate\Support\Str::slug($__subjName);
+
+                    $__prog = $__progressRows->first(function ($p) use ($__slug, $__subjName) {
+                        return strtolower((string) $p->course_slug) === strtolower($__slug)
+                            || strtolower(trim((string) $p->course_title)) === strtolower(trim($__subjName));
+                    });
+
+                    $__completed = $__prog ? (int) $__prog->completed_count : 0;
+                    $__total = $__prog ? (int) max(1, $__prog->total_modules) : 0;
+                    $__pct = $__prog ? (int) min(100, max(0, $__prog->progress_pct)) : 0;
+                    $__isDone = $__pct >= 100;
+
+                    $__scheduleCards[] = [
+                        'id' => (int) $__subjId,
+                        'slug' => $__slug,
+                        'category' => $__first->subject_category ?: 'Umum',
+                        'status' => $__isDone ? 'Selesai' : ($__pct > 0 ? 'Sedang Dipelajari' : 'Belum Dimulai'),
+                        'title' => $__subjName,
+                        'teacher' => $__teacherName,
+                        'timeLabel' => ($__prog && !empty($__prog->last_opened_at))
+                            ? 'Terakhir dibuka: ' . \Illuminate\Support\Carbon::parse($__prog->last_opened_at)->translatedFormat('d M, H:i') . ' WIB'
+                            : 'Sesuai Jadwal Pelajaran Aktif',
+                        'lastTopic' => ($__prog && !empty($__prog->last_lesson_title))
+                            ? $__prog->last_lesson_title
+                            : 'Belum ada materi dibuka',
+                        'lastLessonId' => $__prog->last_lesson_id ?? null,
+                        'progressCompleted' => $__completed,
+                        'progressTotal' => $__total,
+                        'progressPercent' => $__pct,
+                        'isCompleted' => $__isDone,
+                    ];
+                }
+            }
+        }
+    @endphp
     <script>
         window.__ALL_COURSES__ = @json(\App\Support\LearningDummyData::getAllCourses());
+        window.__INITIAL_LEARNING_CARDS__ = @json($__scheduleCards);
     </script>
     @include('partials.animations')
 </head>
@@ -99,99 +164,8 @@ const Icons = {
   )
 };
 
-// Initial state data for 6 courses
-const INITIAL_LEARNING_CARDS = [
-  {
-    id: 1,
-    slug: 'dasar-database',
-    category: 'PPLG',
-    status: 'Sedang Dipelajari',
-    title: 'Dasar-Dasar Database Kelas X',
-    teacher: 'Bpk. Hendra Gunawan',
-    timeLabel: 'Terakhir dibuka: Hari ini, 08:15',
-    lastTopic: 'Modul 2: Normalisasi Tabel',
-    lastLessonId: 'db-2-1',
-    progressCompleted: 13,
-    progressTotal: 20,
-    progressPercent: 65,
-    isCompleted: false
-  },
-  {
-    id: 2,
-    slug: 'matematika-terapan',
-    category: 'Mapel Umum',
-    status: 'Sedang Dipelajari',
-    title: 'Matematika Terapan & Logika',
-    teacher: 'Dra. Sri Wahyuni, M.Pd',
-    timeLabel: 'Terakhir dibuka: Kemarin, 14:20',
-    lastTopic: 'Modul 1: Operator Logika',
-    lastLessonId: 'm1-2',
-    progressCompleted: 4,
-    progressTotal: 6,
-    progressPercent: 67,
-    isCompleted: false
-  },
-  {
-    id: 3,
-    slug: 'pbo-java',
-    category: 'PPLG',
-    status: 'Sedang Dipelajari',
-    title: 'PBO (Java Dasar)',
-    teacher: 'Bpk. Budi Santoso, S.Kom',
-    timeLabel: 'Terakhir dibuka: 2 hari lalu',
-    lastTopic: 'Modul 3: Class & Object',
-    lastLessonId: 'pbo-1-1',
-    progressCompleted: 6,
-    progressTotal: 12,
-    progressPercent: 50,
-    isCompleted: false
-  },
-  {
-    id: 4,
-    slug: 'dasar-html',
-    category: 'PPLG',
-    status: 'Selesai',
-    title: 'Dasar-Dasar HTML - Kelas X',
-    teacher: 'Bpk. Hendra Gunawan',
-    timeLabel: 'Selesai pada: 10 Nov 2026',
-    lastTopic: 'Semua 15 Materi & 2 Kuis tuntas',
-    lastLessonId: 'html-1-1',
-    progressCompleted: 15,
-    progressTotal: 15,
-    progressPercent: 100,
-    isCompleted: true
-  },
-  {
-    id: 5,
-    slug: 'dasar-css',
-    category: 'PPLG',
-    status: 'Selesai',
-    title: 'Dasar-Dasar CSS & Flexbox',
-    teacher: 'Bpk. Hendra Gunawan',
-    timeLabel: 'Selesai pada: 14 Nov 2026',
-    lastTopic: 'Semua 12 Materi & 3 Kuis tuntas',
-    lastLessonId: 'css-1-1',
-    progressCompleted: 12,
-    progressTotal: 12,
-    progressPercent: 100,
-    isCompleted: true
-  },
-  {
-    id: 6,
-    slug: 'pendidikan-pancasila',
-    category: 'Mapel Umum',
-    status: 'Selesai',
-    title: 'Pendidikan Pancasila',
-    teacher: 'Ibu Siti Rahmawati, S.Pd',
-    timeLabel: 'Selesai pada: 05 Nov 2026',
-    lastTopic: 'Semua 10 Materi & 1 Kuis tuntas',
-    lastLessonId: 'pancasila-1-1',
-    progressCompleted: 10,
-    progressTotal: 10,
-    progressPercent: 100,
-    isCompleted: true
-  }
-];
+// Data mata pelajaran sesuai jadwal pelajaran aktif siswa
+const INITIAL_LEARNING_CARDS = Array.isArray(window.__INITIAL_LEARNING_CARDS__) ? window.__INITIAL_LEARNING_CARDS__ : [];
 
 // Fallback comprehensive courses catalog if not loaded from backend
 const FALLBACK_COURSES = {
@@ -704,14 +678,8 @@ function StudentLearningHistoryApp() {
     }
   });
 
-  // Load progress from localStorage or default
-  const [learningCards, setLearningCards] = useState(() => {
-    try {
-      const saved = localStorage.getItem('mutuharjo_learning_cards_state');
-      if (saved) return JSON.parse(saved);
-    } catch(e) {}
-    return INITIAL_LEARNING_CARDS;
-  });
+  // Load progress dari jadwal pelajaran aktif siswa
+  const [learningCards, setLearningCards] = useState(() => INITIAL_LEARNING_CARDS);
 
   // Save changes to localStorage
   const saveCards = (updated) => {

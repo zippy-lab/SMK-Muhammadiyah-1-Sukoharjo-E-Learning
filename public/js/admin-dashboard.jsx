@@ -5335,27 +5335,6 @@ function SchoolAdminDashboardApp() {
                         sebelum menautkan guru pengampu pada mata pelajaran.
                       </span>
                     </div>
-
-                    <div className="mt-3.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSubjectTeacherSearch('');
-                          setSubjectModal({
-                            mode: 'add',
-                            code: '',
-                            name: '',
-                            category: 'Kejuruan',
-                            department_code: 'ALL',
-                            is_active: true,
-                            teacher_ids: [],
-                          });
-                        }}
-                        className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm shadow-blue-600/20 transition cursor-pointer shrink-0"
-                      >
-                        + Tambah Mata Pelajaran
-                      </button>
-                    </div>
                   </div>
 
                   {/* Maskot Mata Pelajaran */}
@@ -5396,6 +5375,24 @@ function SchoolAdminDashboardApp() {
                         />
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSubjectTeacherSearch('');
+                            setSubjectModal({
+                              mode: 'add',
+                              code: '',
+                              name: '',
+                              category: 'Kejuruan',
+                              department_code: 'ALL',
+                              is_active: true,
+                              teacher_ids: [],
+                            });
+                          }}
+                          className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm shadow-blue-600/20 transition cursor-pointer shrink-0"
+                        >
+                          + Tambah Mata Pelajaran
+                        </button>
                         <a
                           href="/admin/mapel/template"
                           className="bg-white hover:bg-amber-50 text-slate-700 hover:text-amber-700 border border-slate-200 hover:border-amber-200 rounded-xl px-4 py-2 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs"

@@ -3660,32 +3660,69 @@
             });
         }
 
-        const DAILY_SCHEDULE_SYNC = {
-            'Senin': [
-                { time: '07.30 - 09.30 WIB', subject: 'Matematika Terapan & Logika', desc: 'Kalkulus diferensial, pemodelan vektor linier, dan logika matriks komputasi.', teacher: 'Dra. Sri Wahyuni, M.Pd', slug: 'matematika-terapan', category: 'Mapel Umum' },
-                { time: '10.00 - 12.00 WIB', subject: 'Pemrograman Web Dasar', desc: 'Konsep Responsive Web Design & praktik slicing komponen antarmuka modern.', teacher: 'Bpk. Hendra Gunawan', slug: 'pemrograman-web-dasar', category: 'Kejuruan' },
-                { time: '13.00 - 15.00 WIB', subject: 'Pendidikan Pancasila', desc: 'Pembelajaran nilai-nilai luhur Pancasila, konstitusi negara, dan norma sosial.', teacher: 'Ibu Siti Rahmawati, S.Pd', slug: 'pendidikan-pancasila', category: 'Mapel Umum' }
-            ],
-            'Selasa': [
-                { time: '07.30 - 10.00 WIB', subject: 'PBO (Java Dasar)', desc: 'Pemrograman berorientasi objek: class, object, encapsulation, dan inheritance.', teacher: 'Bpk. Budi Santoso, S.Kom', slug: 'pbo-java-dasar', category: 'Kejuruan' },
-                { time: '10.15 - 12.15 WIB', subject: 'Bahasa Indonesia', desc: 'Analisis teks laporan hasil observasi, argumentasi ilmiah, dan kaidah EYD.', teacher: 'Bpk. Agus Pratama, S.Pd', slug: 'bahasa-indonesia', category: 'Mapel Umum' },
-                { time: '13.00 - 15.00 WIB', subject: 'Informatika & Jaringan Dasar', desc: 'Topologi jaringan komputer, pengalamatan IPv4, dan pengenalan routing dasar.', teacher: 'Bpk. Hendra Gunawan', slug: 'informatika-jaringan', category: 'Kejuruan' }
-            ],
-            'Rabu': [
-                { time: '07.30 - 10.00 WIB', subject: 'Dasar Desain Grafis & UI', desc: 'Prinsip tipografi, hierarki visual, warna, dan pembuatan wireframe antarmuka.', teacher: 'Ibu Nadia Putri, S.Ds', slug: 'desain-grafis-ui', category: 'Kejuruan' },
-                { time: '10.15 - 12.15 WIB', subject: 'Pendidikan Agama Islam', desc: 'Pembinaan akhlak mulia, etika pergaulan pelajar, dan kajian ayat tematik.', teacher: 'Bpk. Ahmad Fauzi, S.Ag', slug: 'pendidikan-agama-islam', category: 'Mapel Umum' },
-                { time: '13.00 - 15.00 WIB', subject: 'PJOK', desc: 'Latihan kebugaran jasmani, teknik dasar permainan bola besar, dan sportivitas.', teacher: 'Bpk. Dedi Kurniawan, S.Pd', slug: 'pjok', category: 'Mapel Umum' }
-            ],
-            'Kamis': [
-                { time: '07.30 - 09.30 WIB', subject: 'Dasar-Dasar Database', desc: 'Perancangan ERD, normalisasi 3NF, dan implementasi query SQL pada MySQL.', teacher: 'Bpk. Hendra Gunawan', slug: 'dasar-database', category: 'Kejuruan' },
-                { time: '10.00 - 12.00 WIB', subject: 'Pemrograman Web Dasar', desc: 'Layouting modern dengan CSS Grid/Flexbox serta interaksi DOM JavaScript.', teacher: 'Bpk. Hendra Gunawan', slug: 'pemrograman-web-dasar', category: 'Kejuruan' },
-                { time: '13.00 - 15.00 WIB', subject: 'Bahasa Inggris', desc: 'Technical reading comprehension, professional communication, dan vocabulary.', teacher: 'Ibu Rina Kusuma, S.Pd', slug: 'bahasa-inggris', category: 'Mapel Umum' }
-            ],
-            'Jumat': [
-                { time: '07.30 - 09.30 WIB', subject: 'Projek IPAS', desc: 'Eksperimen sains terapan, analisis fenomena alam, dan proyek ekologi sekolah.', teacher: 'Ibu Dewi Lestari, S.Si', slug: 'projek-ipas', category: 'Mapel Umum' },
-                { time: '09.45 - 11.30 WIB', subject: 'Bimbingan Praktikum PPLG', desc: 'Pendampingan praktik pemrograman, review kode, dan konsultasi proyek mini.', teacher: 'Bpk. Hendra Gunawan', slug: 'bimbingan-praktikum-pplg', category: 'Kejuruan' }
-            ]
-        };
+        @php
+            $__activeScheduleByDay = ['Senin' => [], 'Selasa' => [], 'Rabu' => [], 'Kamis' => [], 'Jumat' => []];
+            $__activeScheduleSubjects = [];
+            $__allowedScheduleSlugs = [];
+            try {
+                if (auth()->check() && \Illuminate\Support\Facades\Schema::hasTable('student_enrollments') && \Illuminate\Support\Facades\Schema::hasTable('class_schedules')) {
+                    $__stuClassId = \Illuminate\Support\Facades\DB::table('student_enrollments')
+                        ->where('student_user_id', auth()->id())
+                        ->where('status', 'active')
+                        ->value('class_group_id');
+
+                    if ($__stuClassId) {
+                        $__schedRows = \Illuminate\Support\Facades\DB::table('class_schedules as cs')
+                            ->join('subjects as sub', 'sub.id', '=', 'cs.subject_id')
+                            ->leftJoin('users as guru', 'guru.id', '=', 'cs.teacher_id')
+                            ->where('cs.class_id', $__stuClassId)
+                            ->select(
+                                'cs.day_of_week',
+                                'cs.start_time',
+                                'cs.end_time',
+                                'sub.id as subject_id',
+                                'sub.name as subject_name',
+                                'sub.category as subject_category',
+                                'guru.name as teacher_name'
+                            )
+                            ->orderBy('cs.start_time')
+                            ->get();
+
+                        $__seenSubj = [];
+                        foreach ($__schedRows as $__sr) {
+                            $__sName = trim((string) ($__sr->subject_name ?? 'Mata Pelajaran'));
+                            $__sSlug = \Illuminate\Support\Str::slug($__sName);
+                            $__tName = trim((string) ($__sr->teacher_name ?? '')) ?: 'Guru Pengampu';
+                            $__sCat = trim((string) ($__sr->subject_category ?? '')) ?: 'Umum';
+                            $__timeStr = substr((string) $__sr->start_time, 0, 5) . ' - ' . substr((string) $__sr->end_time, 0, 5) . ' WIB';
+
+                            $__entry = [
+                                'time' => $__timeStr,
+                                'subject' => $__sName,
+                                'desc' => 'Jadwal pelajaran aktif kelas',
+                                'teacher' => $__tName,
+                                'slug' => $__sSlug,
+                                'category' => $__sCat,
+                            ];
+
+                            if (isset($__activeScheduleByDay[$__sr->day_of_week])) {
+                                $__activeScheduleByDay[$__sr->day_of_week][] = $__entry;
+                            }
+
+                            if (!isset($__seenSubj[$__sSlug])) {
+                                $__seenSubj[$__sSlug] = $__entry;
+                                $__allowedScheduleSlugs[] = $__sSlug;
+                            } elseif ($__seenSubj[$__sSlug]['teacher'] === 'Guru Pengampu' && $__tName !== 'Guru Pengampu') {
+                                $__seenSubj[$__sSlug]['teacher'] = $__tName;
+                            }
+                        }
+                        $__activeScheduleSubjects = array_values($__seenSubj);
+                    }
+                }
+            } catch (\Throwable $e) {}
+        @endphp
+        const DAILY_SCHEDULE_SYNC = {!! json_encode($__activeScheduleByDay) !!};
+        window.__ACTIVE_SCHEDULE_SUBJECTS__ = {!! json_encode($__activeScheduleSubjects) !!};
 
         function formatRiwayatTimeLabel(ts) {
             if (!ts) return 'Belum dibuka';
@@ -3710,6 +3747,12 @@
                     $dbLearningHistory = \Illuminate\Support\Facades\DB::table('student_learning_progress')
                         ->where('student_user_id', auth()->id())
                         ->get()
+                        ->filter(function ($r) use ($__allowedScheduleSlugs) {
+                            if (empty($__allowedScheduleSlugs)) return false;
+                            $slugMatch = in_array(strtolower((string) $r->course_slug), $__allowedScheduleSlugs, true);
+                            $titleSlugMatch = in_array(\Illuminate\Support\Str::slug((string) $r->course_title), $__allowedScheduleSlugs, true);
+                            return $slugMatch || $titleSlugMatch;
+                        })
                         ->mapWithKeys(function ($r) {
                             return [
                                 $r->course_slug => [
@@ -3756,14 +3799,23 @@
                 localHist = JSON.parse(localStorage.getItem('smk_mutuharjo_learning_history_v1') || '{}') || {};
             } catch (e) {}
 
+            const scheduleSubjects = Array.isArray(window.__ACTIVE_SCHEDULE_SUBJECTS__) ? window.__ACTIVE_SCHEDULE_SUBJECTS__ : [];
+            const allowedSlugs = new Set(scheduleSubjects.map(s => String(s.slug || '').toLowerCase()).filter(Boolean));
+
             const dbHist = (window.__DB_LEARNING_HISTORY__ && typeof window.__DB_LEARNING_HISTORY__ === 'object')
                 ? window.__DB_LEARNING_HISTORY__
                 : {};
 
-            // Gabungkan riwayat belajar dari DB & localStorage agar selalu sinkron lintas browser
-            const histMap = { ...dbHist };
+            // Gabungkan riwayat belajar dari DB & localStorage hanya untuk mapel pada jadwal aktif
+            const histMap = {};
+            Object.keys(dbHist).forEach((slug) => {
+                if (allowedSlugs.has(String(slug).toLowerCase())) {
+                    histMap[slug] = dbHist[slug];
+                }
+            });
             const toSyncToDb = [];
             Object.keys(localHist).forEach((slug) => {
+                if (!allowedSlugs.has(String(slug).toLowerCase())) return;
                 const loc = localHist[slug];
                 if (!loc || typeof loc !== 'object') return;
                 const dbItem = dbHist[slug];
@@ -3880,11 +3932,11 @@
                 items.push(buildItem(sched.slug, sched, true));
             });
 
-            // 2. Masukkan riwayat pembelajaran lain yang sudah pernah dibuka sebelumnya
-            Object.keys(histMap).forEach((slug) => {
-                if (seenSlugs.has(slug) || isRoutineActivityItem(histMap[slug], slug)) return;
-                seenSlugs.add(slug);
-                items.push(buildItem(slug, null, false));
+            // 2. Masukkan seluruh mata pelajaran lain yang terdaftar di jadwal pelajaran aktif kelas siswa
+            scheduleSubjects.forEach((sched) => {
+                if (!sched?.slug || seenSlugs.has(sched.slug) || isRoutineActivityItem(sched, sched.slug)) return;
+                seenSlugs.add(sched.slug);
+                items.push(buildItem(sched.slug, sched, false));
             });
 
             // 3. Urutkan kartu Riwayat Belajar:

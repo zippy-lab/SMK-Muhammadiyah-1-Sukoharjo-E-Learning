@@ -2560,13 +2560,13 @@ KUNCI: <header> digunakan untuk bagian kepala halaman/artikel (logo, judul), sed
 
             {/* MOBILE / TABLET TOP BAR (HAMBURGER MENU) */}
             <header className="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100 px-4 py-3 flex items-center justify-between gap-3">
-                <a href="/guru/dashboard" className="flex items-center gap-2.5 min-w-0" title="Dashboard Portal Guru">
+                <div className="flex items-center gap-2.5 min-w-0 select-none">
                     <img src="/images/logo-smk-mutuharjo.png" alt="Logo SMK Muhammadiyah 1 Sukoharjo" className="w-8 h-8 object-contain shrink-0" />
                     <div className="min-w-0">
                         <h1 className="font-extrabold text-slate-900 text-sm tracking-tight leading-tight truncate">SMK Mutuharjo</h1>
                         <p className="text-[10px] font-semibold text-blue-600 uppercase tracking-wider truncate">Teacher Portal</p>
                     </div>
-                </a>
+                </div>
                 <button
                     type="button"
                     onClick={() => setMobileSidebarOpen(true)}
@@ -2593,13 +2593,13 @@ KUNCI: <header> digunakan untuk bagian kepala halaman/artikel (logo, judul), sed
 
                     {/* Logo Header */}
                     <div className="flex items-center justify-between gap-2 px-1">
-                        <a href="/guru/dashboard" className="flex items-center gap-3 group cursor-pointer hover:opacity-90 transition-opacity min-w-0" title="Dashboard Portal Guru">
-                            <img src="/images/logo-smk-mutuharjo.png" alt="Logo SMK Muhammadiyah 1 Sukoharjo" className="w-10 h-10 object-contain shrink-0 group-hover:scale-105 transition-transform" />
+                        <div className="flex items-center gap-3 min-w-0 select-none">
+                            <img src="/images/logo-smk-mutuharjo.png" alt="Logo SMK Muhammadiyah 1 Sukoharjo" className="w-10 h-10 object-contain shrink-0" />
                             <div className="min-w-0">
-                                <h1 className="font-extrabold text-slate-900 text-base tracking-tight leading-tight group-hover:text-blue-600 transition-colors truncate">SMK Mutuharjo</h1>
+                                <h1 className="font-extrabold text-slate-900 text-base tracking-tight leading-tight truncate">SMK Mutuharjo</h1>
                                 <p className="text-[11px] font-semibold text-blue-600 uppercase tracking-wider truncate">Teacher Portal</p>
                             </div>
-                        </a>
+                        </div>
                         <button
                             type="button"
                             onClick={() => setMobileSidebarOpen(false)}
@@ -6342,18 +6342,8 @@ KUNCI: <header> digunakan untuk bagian kepala halaman/artikel (logo, judul), sed
                                         Kelola data siswa, absensi, progres belajar, catatan perwalian, dan komunikasi wali murid kelas binaan Anda.
                                     </p>
 
-                                    <div className="flex flex-wrap items-center gap-2.5 mt-4">
-                                        <div className="flex items-center gap-2.5 bg-white/90 border border-blue-200/80 py-1.5 px-3 rounded-2xl text-left shadow-2xs">
-                                            <div className="w-7 h-7 rounded-full bg-blue-600 text-white font-extrabold text-[11px] flex items-center justify-center shadow-xs shrink-0">
-                                                {teacherInitials}
-                                            </div>
-                                            <div className="flex flex-col">
-                                                <span className="text-xs font-bold text-slate-800 leading-tight">{teacherDisplayName}</span>
-                                                <span className="text-[10px] text-slate-500 leading-tight">Guru &amp; Wali Kelas</span>
-                                            </div>
-                                        </div>
-
-                                        {homeroomClasses.length > 1 && (
+                                    {homeroomClasses.length > 1 && (
+                                        <div className="flex flex-wrap items-center gap-2.5 mt-4">
                                             <select
                                                 value={activeHomeroomCls.id}
                                                 onChange={(e) => setSelectedHomeroomClassId(Number(e.target.value))}
@@ -6363,8 +6353,8 @@ KUNCI: <header> digunakan untuk bagian kepala halaman/artikel (logo, judul), sed
                                                     <option key={c.id} value={c.id}>{c.name}</option>
                                                 ))}
                                             </select>
-                                        )}
-                                    </div>
+                                        </div>
+                                    )}
                                 </div>
 
                                 {/* Maskot Burung Hantu Wali Kelas */}
